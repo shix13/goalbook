@@ -1,0 +1,22 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+.env*
+.vscode/
+.idea/
+
+# Local plans, authentication, exports and snapshots
+data/
+backups/
+*.goalbook
+*.zip
+*.tar.gz
+*.log
+*.key
+*.pem
+.instance
+pin.json
+tracker*.json
+Goalbook recovery code*.txt
+*.app/

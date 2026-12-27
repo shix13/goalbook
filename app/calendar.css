@@ -1,0 +1,35 @@
+/* The calendar page */
+.cal-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,340px);gap:14px;align-items:start;margin-bottom:14px}
+.cal-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.cal-head h2{flex:1;font-size:26px}
+.cal-head .link{margin-right:6px}
+.cal{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:4px}
+.cal th{padding:2px 0 4px;color:var(--muted);font-size:13px;font-weight:700}
+.cal td{padding:0;vertical-align:top}
+.cal-day{position:relative;display:flex;flex-direction:column;gap:3px;height:92px;padding:6px;overflow:hidden;border:2px solid transparent;border-radius:12px;background:var(--raised)}
+.cal-day:hover{border-color:var(--line)}
+.cal-day.out{background:none;color:var(--muted)}
+.cal-day.open{border-color:var(--accent)}
+.cal-top{display:flex;align-items:center;justify-content:space-between;min-height:24px}
+.cal-top b{font-weight:700;font-size:15px}
+.cal-day.today .cal-top b{display:grid;place-items:center;min-width:26px;height:24px;padding:0 5px;border-radius:8px;background:var(--sun);color:#082d39}
+.cal-habits{color:var(--muted);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.cal-habits.all{color:var(--accent)}
+.cal-chip{padding:1px 6px;overflow:hidden;border-radius:6px;background:var(--soft);color:var(--ink);font-size:12px;font-weight:650;line-height:1.45;white-space:nowrap;text-overflow:ellipsis;flex:none}
+.cal-chip.one{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere;line-height:1.3;padding:3px 6px}
+.cal-chip.done{text-decoration:line-through;color:var(--muted)}
+.cal-more{padding-left:6px;color:var(--muted);font-size:12px;font-weight:650}
+.cal-dot{display:none}
+.cal-side .section-title h2{font-size:22px}
+.cal-form{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:12px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.cal-form .wide{grid-column:1/-1}
+.cal-side>.step{margin-top:18px}
+@media(max-width:1180px){.cal-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){
+  .cal{border-spacing:2px}
+  .cal-day{height:52px;align-items:center;padding:3px 0}
+  .cal-top{justify-content:center}
+  .cal-habits,.cal-day .cal-chip,.cal-more{display:none}
+  .cal-dot{display:block;width:7px;height:7px;border-radius:50%;background:var(--q3)}
+}
+@media print{.cal-form{display:none}}

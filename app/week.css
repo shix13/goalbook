@@ -1,0 +1,98 @@
+/* The week: daily habits, top 3, Sunday check-in */
+.week-nav{display:flex;align-items:center;gap:10px}
+.week-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}
+
+/* Daily habit grid */
+.daily-wrap{overflow-x:auto;margin:0 -6px}
+.daily{width:100%;border-collapse:separate;border-spacing:0 6px}
+.daily th,.daily td{padding:0 3px;text-align:center}
+.daily thead th{color:var(--muted);font-size:13px;font-weight:700}
+.daily thead th span,.daily thead th small{display:block;line-height:1.2}
+.daily thead th small{font-size:12px;font-weight:600}
+.daily thead th.now span,.daily thead th.now small{color:var(--ink)}
+.daily thead th.now span{display:inline-block;padding:0 6px;border-radius:7px;background:var(--sun);color:#082d39}
+.daily tbody th{display:flex;align-items:center;gap:4px;min-width:150px;padding-right:8px;text-align:left;font-weight:650}
+.habit-name{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.25}
+.daily tbody th .mini{opacity:0;width:28px;height:28px}
+.daily tbody tr:hover th .mini,.daily tbody th .mini:focus-visible{opacity:1}
+.day-dot{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:var(--surface);color:var(--on-accent);font-weight:900;transition:transform .15s,background .15s}
+.day-dot:hover:not(:disabled){border-color:var(--accent);transform:scale(1.08)}
+.day-dot.on{background:var(--accent);border-color:var(--accent)}
+.day-dot.today{border-color:var(--q2);box-shadow:0 0 0 3px color-mix(in srgb,var(--q2) 25%,transparent)}
+.day-dot.today.on{border-color:var(--accent)}
+.day-dot.later{opacity:.35;cursor:default}
+.streak{display:inline-flex;align-items:center;gap:2px;padding:2px 8px;border-radius:99px;background:var(--raised);font-size:13px;font-weight:800;white-space:nowrap}
+.streak.hot{background:color-mix(in srgb,#ff8a3d 22%,var(--surface));color:var(--ink)}
+.streak.cold{background:none;color:var(--muted);font-weight:600;font-size:12px}
+.daily-add{display:flex;gap:8px;margin-top:12px}
+.daily-add input{flex:1;min-width:0;min-height:44px;padding:9px 12px;border:1px solid var(--edge);border-radius:12px;background:var(--field);color:var(--ink)}
+.daily-add .button{display:inline-flex;align-items:center;gap:6px}
+.suggestions{margin-top:10px}
+
+/* Top 3 */
+.top-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.top-item{display:flex;align-items:center;gap:10px}
+.top-text,.next-top input{flex:1;min-width:0;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);font-size:16px}
+.top-item.done .top-text{text-decoration:line-through;color:var(--muted)}
+.next-top{display:grid;gap:8px}
+.review-top{list-style:none;margin:0 0 4px;padding:0;display:grid;gap:4px}
+.review-top li{color:var(--ink)}
+.review-top li.ok{color:var(--muted);text-decoration:line-through}
+
+/* Sunday check-in */
+.checkin{display:grid;gap:8px;align-content:start}
+.checkin .section-title{margin-bottom:2px}
+.checkin h3.step{margin-top:8px}
+.checkin.due{box-shadow:0 0 0 3px var(--sun)}
+.checkin.finished{background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
+.faces{display:flex;gap:6px;flex-wrap:wrap}
+.face{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--raised);font-size:25px;border:2px solid transparent;transition:transform .15s}
+.face:hover{transform:scale(1.08)}
+.face.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 15%,var(--surface))}
+.week-notes{min-height:110px}
+.checkin .dialog-actions{margin-top:8px}
+
+/* Voyage card */
+.week-card{margin:14px 0}
+.week-card-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px 28px}
+.week-card h3.step{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.today-habits{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.today-habits li{display:flex;align-items:center;gap:10px}
+.today-habits li span:not(.streak){flex:1;min-width:0}
+.week-card>.button{margin-top:14px}
+
+@media(max-width:1080px){.week-grid{grid-template-columns:1fr}}
+@media(max-width:620px){
+  .week-card-grid{grid-template-columns:1fr}
+  .day-dot{width:32px;height:32px}
+  .daily tbody th{min-width:110px}
+  .daily tbody th .mini{opacity:1}
+}
+@media print{.day-dot,.daily-add,.suggestions{display:none}}
+
+/* Fit seven days and the streak without scrolling */
+.daily th,.daily td{padding:0 2px}
+.day-dot{width:34px;height:34px}
+.daily tbody th{min-width:120px;font-size:15px}
+.streak-inline{display:none}
+.streak-col .streak{padding:2px 6px}
+@media(max-width:620px){
+  .daily-wrap{margin:0 -10px}
+  .daily{border-spacing:0 8px}
+  .daily th,.daily td{padding:0 1px}
+  .day-dot{width:30px;height:30px;font-size:13px}
+  .daily tbody th{min-width:0;width:34%;font-size:14px}
+  .daily thead th{font-size:11px}
+  .streak-col{display:none}
+  .streak-inline{display:block;margin-top:2px}
+  .streak-inline .streak{font-size:11px;padding:1px 6px}
+  .daily tbody th .mini{width:24px;height:24px}
+}
+@media(max-width:620px){
+  .daily{table-layout:fixed}
+  .daily thead th:first-child{width:104px}
+  .daily tbody th{display:table-cell;width:auto;vertical-align:middle;overflow-wrap:break-word}
+  .daily tbody th .habit-name{display:block}
+  .daily tbody th .mini{display:none}
+}
+.remove-inline{font-size:11px;margin-left:6px;color:var(--muted)}

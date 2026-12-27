@@ -1,0 +1,10 @@
+{"version": 1, "goals": [{"id": "goal-002", "scope": "annual", "period": "2027", "category": "Career", "text": "Example task 002", "done": false},
+ {"id": "goal-011", "scope": "annual", "period": "2027", "category": "Projects", "text": "Complete three meaningful technical projects.", "done": false},
+ {"id": "goal-014", "scope": "annual", "period": "2027", "category": "Health & lifestyle", "text": "Example task 014", "done": false},
+ {"id": "goal-015", "scope": "annual", "period": "2027", "category": "Health & lifestyle", "text": "Read six books.", "done": false},
+ {"id": "goal-016", "scope": "annual", "period": "2027", "category": "Health & lifestyle", "text": "Example task 016", "done": false},
+ {"id": "goal-040", "scope": "habit", "period": "01", "category": "Habit", "text": "Example task 040", "done": false},
+ {"id": "goal-067", "scope": "month", "period": "03", "category": "Action", "text": "Finish my first two books.", "done": false},
+ {"id": "goal-109", "scope": "month", "period": "06", "category": "Action", "text": "Finish two more books.", "done": false},
+ {"id": "goal-178", "scope": "month", "period": "11", "category": "Action", "text": "Take an international or family vacation.", "done": false},
+ {"id": "goal-180", "scope": "month", "period": "11", "category": "Action", "text": "Finish remaining books.", "done": false}], "notes": {}, "finances": {}}

@@ -1,0 +1,178 @@
+YOUR TRACKER
+The menu has five places. Planner holds This week and Calendar. Goals holds
+Annual goals, Habit tracker and Achievements. Journal holds Year in review.
+Switch between them with the tabs at the top of the page.
+* Voyage: your year as twelve islands. Each grows trees, houses and finally
+  a gold flag as you complete that month. The boat follows today's date.
+* Annual goals, quarters and months: check off, edit, add or delete (with Undo).
+* Counters: use plus/minus, or click the number and type it, for workouts,
+  hours, books and more. In the
+  example plan, monthly workouts add up to the yearly workout goal and
+  quarterly books add up to six books. Any goal can have a target.
+* Focus: tap a star on a goal to pin it to the Voyage page.
+* This week: daily habits with streaks, a top 3 for the week, and a
+  five-minute Sunday check-in.
+* Companion: a dog, cat, bird or lizard that lives along the bottom of the
+  screen. Three daily tasks earn its three meals.
+* Habit tracker: every habit across all twelve months in one grid.
+* Money: no expense log. See MONEY WITHOUT RECEIPTS below.
+  Amounts accept 85000, 85,000, 85k or 1.2m, or your country's way of
+  writing them.
+* Thankful video: one a month, in Journal and on each month. See below.
+* Journal: twelve monthly reflections with photos. Add, drop or paste them.
+  Photos are shrunk and their location data is removed.
+* Calendar: the month at a glance, with your important dates and daily
+  habits. Click a day to see it, tick its habits or add a date. Dates can be
+  exported to your Calendar app.
+* Year in review: your wins, notes and photos, printable as a PDF.
+* Hide amounts: blurs money while others can see your screen.
+* Move unfinished: push a month's open actions into the next month.
+* Emergency fund: enter the fund balance to see how many of your six months
+  are covered. Monthly expenses are worked out if you don't type them.
+* Start 2028: opens on December 1, 2027 under Year in review. You choose the
+  habits and unfinished annual goals to carry. Each year keeps its own data
+  in data/years, and the year menu in the sidebar switches between them.
+* Year progress: "Day 73/365 (20%)" at the top of every page, and days left
+  on the Voyage page.
+* Achievements: XP, levels and 48 badges with sounds. Sounds: On/Off in
+  the sidebar.
+* Search: Command-K (Ctrl-K elsewhere). It finds goals, pages and dates.
+* Dark mode: a switch in the sidebar. It follows your computer until you flip
+  it. The scenery follows the time of day.
+* Backup and restore: export/import, plus automatic snapshots.
+
+The example plan is only a starting point. Edit or delete anything in it. No
+balances, income or money targets are filled in for you.
+
+PIN AND AUTO-LOCK
+* The first time Goalbook opens, you create a 6-digit PIN. The sixth digit
+  unlocks by itself, and a wrong PIN is cleared so you can try again.
+* A PIN of another length from before 2.9 still works. After you unlock with
+  it, Goalbook offers to swap it for a 6-digit one.
+* It asks again when you open Goalbook in a new tab or from the Desktop app,
+  reopen a closed tab, after it auto-locks, and after Goalbook restarts.
+  Reloading or switching year doesn't ask, and doesn't restart the timer.
+* Auto-lock: 5 minutes without activity unless you choose 1, 15 or 30. Asleep
+  time counts. Recording, playing a video and uploading count as activity.
+* Lock (top right) locks every tab now and turns Phone access off.
+* Edits are saved before locking and an unsaved recording is kept. Text typed
+  into a form you haven't submitted (new goal, new date) is not.
+* If a save fails, the draft is encrypted in the browser when it locks. (A
+  browser that crashes or is closed before locking leaves it readable there.)
+* Five wrong PINs mean a wait: 30 seconds, 1 minute, 5, then 15 each time.
+* A phone with "Use all of Goalbook" asks for the PIN and locks itself too.
+  "Add photos and videos only" needs no PIN, because it can't see anything.
+* Change the PIN or the time under PIN and auto-lock in the sidebar.
+* Forgot it? On the lock screen choose "Forgot your PIN? Use your recovery
+  code", type the code and a new PIN. Each code works once: you get a new
+  one straight away. Make a new code any time under PIN and auto-lock.
+* Lost the code as well? Run this in Terminal, reload, and create a new PIN
+  (your goals and data stay):
+    rm "$HOME/Library/Application Support/Goal Tracker 2027/data/pin.json"
+* If other people have accounts on your Mac: until you create the PIN (and
+  after a reset), whoever reaches the app first can create it. They can also
+  trigger the wrong-PIN wait. The reset above fixes both.
+* The PIN guards the app. It does not encrypt the data files or exported
+  backups. Keep FileVault and your Mac's own password on.
+
+MONEY WITHOUT RECEIPTS
+Once: open Money and fill in Starting point (cash, emergency fund,
+investments, what you owe). Rough numbers are fine.
+Every month, on that month's page:
+ 1. Payday: the money that came in (take-home pay, bonuses, side income).
+ 2. Month end: the cash you have left (banks, e-wallets, wallet).
+ 3. Only if changed: emergency fund, what you owe, investments, and what you
+    moved into investments.
+Spent = money in - growth in (cash + fund - debt) - moved to investments.
+Every small expense is in that number without being typed.
+* The math uses totals. Type one, or choose Add up my accounts to list each
+  account and let Goalbook add them. Moving money between your own accounts
+  changes nothing.
+* Blank fund or debt means "same as last time". Update the card balance if
+  you use one, or that spending shows up in a later month.
+* Investments count at today's value, not what you paid. Look them up once a
+  month or once a quarter.
+* Blank investments means the last value plus what you moved in since.
+* Skipped check-ins: the next one covers them, as a monthly average. It only
+  needs the pay for each skipped month.
+* Net worth = cash + emergency fund + investments - what you owe.
+* Emergency fund = liquid only. Stocks and funds count toward net worth, never
+  toward the fund.
+* A rise or fall in stock prices changes net worth, never spending.
+* Savings your payslip takes out for you are already out of take-home pay, so don't
+  enter them under Moved to investments. Do update the investments value.
+
+THANKFUL VIDEO
+* Record: click Record what I'm thankful for, allow camera and microphone,
+  Start recording, Stop, Save. Up to 5 minutes, about 55 MB at most.
+* Or record anywhere (phone, QuickTime) and click "or upload one". MP4, MOV
+  or WebM, up to 4 GB. Phone access can also send one straight from a phone.
+* Location tags are removed from MP4 and MOV uploads. WebM is stored as is.
+* Videos are in data/videos, named by month (2027-01.mp4).
+* Replaced and removed videos can be undone, and stay on disk until you
+  choose Delete them for good under Backup and restore.
+* Exported backups include them, so those files get much bigger.
+
+PHONE ACCESS
+For adding photos from your phone when it is near the laptop.
+ 1. Put both on the same Wi-Fi, or join the laptop to the phone's hotspot.
+    No internet is needed.
+ 2. On the laptop click Phone access, choose "Add photos and videos only" or "Use all
+    of Goalbook", then Turn on.
+ 3. If macOS asks whether Python may accept incoming connections, click Allow.
+ 4. Scan the QR code with the phone's camera. The first time, accept the
+    warning about the laptop's own certificate (iPhone: Show Details, then
+    visit this website. Android: Advanced, then Proceed).
+Disconnect and time running out clear the phone within seconds, and so does
+Turn off while Goalbook is open on the phone. A phone in the background
+shows nothing when reopened until the laptop answers, then clears.
+Out of range, or with the laptop asleep, the phone hides the screen within
+about 15 seconds and clears it within two minutes.
+It is off until you turn it on, lets in one phone at a time, uses a single-use
+code and turns itself off after 30 minutes. Restarting also turns it off.
+The traffic is encrypted. The certificate is self-made, so use Wi-Fi you
+trust: on a hostile network someone could imitate the laptop.
+If the phone can't connect: keep the laptop awake, check both are on the same
+network (not a guest network), turn off VPNs on both, and allow Python in
+System Settings > Network > Firewall.
+
+PRIVACY & DATA
+Unless you switch on Phone access, the app's server is bound ONLY to:
+http://127.0.0.1:18727
+No cloud hosting, accounts, email access, AI or analytics. The app never
+connects to the internet.
+Your data is automatically saved as a local JSON file:
+~/Library/Application Support/Goal Tracker 2027/data/tracker.json
+Photos are in data/photos. Keep occasional exported backups (a .zip with photos). Financial data is stored locally in plain
+JSON (not encrypted); account/disk encryption protects access to your Mac.
+Closing the browser does not stop the small local server. It may continue
+running in the background during your login session. The Desktop app can
+reopen it when necessary. You can restart the server by logging out and in.
+Re-running the installer updates the app, restarts its server, saves a
+snapshot first, and preserves the data folder.
+Automatic snapshots are kept in data/backups (and in data/years/YEAR/backups).
+They do not copy photos or videos, so export a backup too: one .goalbook file holds
+every year, photo and video. It is a zip file under another name.
+Removed photos stay on disk until you choose Delete them for good under
+Backup and restore (offered 10 minutes after removal). If tracker.json is damaged, the
+last good copy is restored and the damaged file is kept next to it.
+If a save fails, a draft is kept in the laptop's browser until saving works
+again. A phone never stores drafts. One left by version 2.4 is kept only
+until it has been saved.
+Other user accounts logged in to the same Mac can reach 127.0.0.1, but get
+nothing without the PIN. Create yours as soon as you update.
+Removing the Desktop icon does not delete your saved data.
+
+MANUAL LAUNCH (macOS or another desktop with Python 3)
+Open Terminal in the extracted folder and run:
+  python3 app/server.py
+Open http://127.0.0.1:18727 in the browser.
+On macOS the same default data location is used. To choose a data folder,
+run python3 app/server.py --data /path/to/data
+Keep that Terminal open during manual use; Ctrl+C stops the server.
+
+Troubleshooting: if the launcher cannot start, check
+~/Library/Application Support/Goal Tracker 2027/data/server.log
+for errors. If port 18727 is in use, stop the conflicting service or use
+the manual launch command with --port 18728 and open the matching URL
+(close the Desktop app's server first: one data folder allows one server).

@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#082d39">
+<title>Goalbook</title>
+<link rel="icon" href="/icon.png">
+<link rel="preload" href="/fonts/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/extras.css">
+<link rel="stylesheet" href="/pin.css">
+<link rel="stylesheet" href="/rewards.css">
+<link rel="stylesheet" href="/week.css">
+<link rel="stylesheet" href="/pet.css">
+<link rel="stylesheet" href="/calendar.css">
+<script defer src="/core.js"></script>
+<script defer src="/countries.js"></script>
+<script defer src="/store.js"></script>
+<script defer src="/art.js"></script>
+<script defer src="/views.js"></script>
+<script defer src="/images.js"></script>
+<script defer src="/pin.js"></script>
+<script defer src="/videos.js"></script>
+<script defer src="/memories.js"></script>
+<script defer src="/vendor/qrcode.js"></script>
+<script defer src="/phone-access.js"></script>
+<script defer src="/years.js"></script>
+<script defer src="/rewards.js"></script>
+<script defer src="/tips.js"></script>
+<script defer src="/week.js"></script>
+<script defer src="/accounts.js"></script>
+<script defer src="/pet.js"></script>
+<script defer src="/calendar.js"></script>
+<script defer src="/app.js"></script>
+</head>
+<body>
+<div class="gate" id="gate" role="region" aria-labelledby="gate-title" hidden>
+  <div class="gate-card">
+    <img src="/icon.png" alt="" width="60" height="60">
+    <h1 id="gate-title">Goalbook is locked</h1>
+    <p class="gate-text" id="gate-text" role="status"></p>
+    <form id="gate-form" hidden>
+      <label for="gate-pin" id="gate-label">PIN</label>
+      <input id="gate-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" required>
+      <div id="gate-again-row" hidden><label for="gate-again">Same PIN again</label><input id="gate-again" type="password" inputmode="numeric" autocomplete="off" maxlength="6"></div>
+      <div id="gate-minutes-row" hidden><label for="gate-minutes">Lock by itself after</label><select id="gate-minutes"><option value="1">1 minute</option><option value="5" selected>5 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option></select></div>
+      <p class="pin-error" id="gate-error" role="alert"></p>
+      <button class="button primary" id="gate-submit" type="submit">Unlock</button>
+      <button class="link gate-recover-link" id="gate-later" type="button" hidden>Keep my old PIN for now</button>
+    </form>
+    <button class="link gate-recover-link" id="gate-recover-link" type="button" hidden>Forgot your PIN? Use your recovery code</button>
+    <form id="recover-form" hidden>
+      <label for="recover-code">Recovery code</label>
+      <input id="recover-code" class="code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="XXXX-XXXX-XXXX" required>
+      <label for="recover-pin">New 6-digit PIN</label>
+      <input id="recover-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" required>
+      <label for="recover-again">Same PIN again</label>
+      <input id="recover-again" type="password" inputmode="numeric" autocomplete="off" maxlength="6" required>
+      <p class="pin-error" id="recover-error" role="alert"></p>
+      <button class="button primary" id="recover-submit" type="submit">Set new PIN</button>
+      <button class="link gate-recover-link" id="recover-back" type="button">Back to Enter your PIN</button>
+    </form>
+    <div id="gate-code" hidden></div>
+    <p class="forgot" id="gate-hint" hidden>Forgot your PIN? The steps are in docs/guide.txt, the file that came with Goalbook, under PIN AND AUTO-LOCK.</p>
+    <details class="forgot" id="gate-forgot" hidden><summary>Forgot PIN?</summary>
+      <ol><li>On the laptop, open Terminal and run this. It removes only the PIN. Your data stays.<code id="gate-reset"></code></li><li>Reload this page and create a new PIN.</li></ol>
+    </details>
+  </div>
+</div>
+<a class="skip" href="#main" id="skip-link">Skip to content</a>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar">
+    <a class="brand" href="#overview"><img src="/icon.png" alt="" width="42" height="42"><span><strong>Goalbook</strong><small id="brand-year"></small></span></a>
+    <div class="year-switch" id="year-switch" hidden><label for="year-select">Year</label><select id="year-select"></select></div>
+    <nav id="nav" aria-label="Main navigation"></nav>
+    <div class="sidebar-foot">
+      <details class="settings" id="settings">
+        <summary data-icon="gear"><span>Settings</span></summary>
+        <div class="settings-body">
+          <div class="toggles">
+            <button id="theme-button" class="toggle" type="button" role="switch" aria-checked="false" data-icon="theme"><span>Dark mode</span><i class="knob" aria-hidden="true"></i></button>
+            <button id="privacy-button" class="toggle" type="button" role="switch" aria-checked="false" data-icon="eye"><span>Hide amounts</span><i class="knob" aria-hidden="true"></i></button>
+            <button id="tips-button" class="toggle" type="button" role="switch" aria-checked="true" data-icon="bulb"><span>Tips</span><i class="knob" aria-hidden="true"></i></button>
+            <button id="pet-button" class="toggle" type="button" role="switch" aria-checked="true" data-icon="paw"><span>Pet</span><i class="knob" aria-hidden="true"></i></button>
+            <button id="sound-button" class="toggle" type="button" role="switch" aria-checked="true" data-icon="sound"><span>Sounds</span><i class="knob" aria-hidden="true"></i></button>
+          </div>
+          <button id="pin-button" type="button" data-icon="lock" hidden><span>PIN and auto-lock</span></button>
+          <button id="backup-button" type="button" data-icon="shield"><span>Backup and restore</span></button>
+          <button id="phone-button" type="button" data-icon="phone"><span>Phone access</span></button>
+        </div>
+      </details>
+    </div>
+  </aside>
+  <div class="scrim" data-menu-close></div>
+  <div class="workspace">
+    <header class="topbar">
+      <button class="search-button" id="search-button" type="button" data-icon="search"><span>Find a goal or page</span><kbd id="search-key" aria-hidden="true">Ctrl K</kbd></button>
+      <div id="year-pill-slot" class="year-pill-slot"></div>
+      <div class="top-right">
+        <button id="save-status" class="save-status" type="button" aria-live="polite">Loading…</button>
+        <button id="lock-button" type="button" data-icon="lock" title="Lock now" hidden><span>Lock</span></button>
+        <button class="button primary" id="add-goal" type="button" data-icon="plus"><span>New goal</span></button>
+      </div>
+    </header>
+    <div id="banner-notice" class="notice" role="alert" hidden><span id="notice-text"></span> <button class="link" id="notice-dismiss" type="button">Dismiss</button></div>
+    <div id="reload-notice" class="notice" role="status" hidden><b>Goalbook was updated.</b> This page is still the old one. <button class="link" type="button" id="reload-page">Reload now</button></div>
+    <div id="update-notice" class="notice" role="status" hidden>Goalbook was updated. Restart it to use the money check-in and thankful videos. Everything else works as usual.</div>
+    <div id="pin-notice" class="notice" role="status" hidden>Goalbook was updated. Restart it to turn on the PIN and auto-lock. Until then it is not locked.</div>
+    <main id="main" tabindex="-1"><p class="loading">Charting your year…</p></main>
+  </div>
+</div>
+<nav class="tabbar" id="tabbar" aria-label="Quick navigation"></nav>
+
+<dialog id="goal-dialog" aria-labelledby="goal-title">
+  <form id="goal-form">
+    <div class="dialog-head"><h2 id="goal-title">New goal</h2><button type="button" class="round" data-close data-icon="close" aria-label="Close"></button></div>
+    <label for="goal-text">Goal</label>
+    <textarea id="goal-text" rows="2" maxlength="500" required placeholder="What do you want to achieve?"></textarea>
+    <div class="form-grid">
+      <div><label for="goal-scope">Type</label><select id="goal-scope"><option value="annual">Annual goal</option><option value="quarter">Quarterly milestone</option><option value="month">Monthly action</option><option value="habit">Monthly habit</option></select></div>
+      <div><label for="goal-period">When</label><select id="goal-period"></select></div>
+    </div>
+    <div id="goal-category-row"><label for="goal-category">Category</label>
+      <select id="goal-category"></select>
+      <div class="own-value" id="goal-category-own" hidden><input id="goal-category-new" maxlength="40" placeholder="Name the new category" aria-label="New category" autocomplete="off"><button class="button" type="button" data-own-back="goal-category">Back to list</button></div>
+    </div>
+    <div class="form-grid">
+      <div><label for="goal-target">Count toward (optional)</label><input id="goal-target" inputmode="decimal" maxlength="14" autocomplete="off" placeholder="e.g. 12 or 10,000"></div>
+      <div><label for="goal-unit">Of what</label>
+        <select id="goal-unit"></select>
+        <div class="own-value" id="goal-unit-own" hidden><input id="goal-unit-new" maxlength="20" placeholder="e.g. chapters" aria-label="What you are counting" autocomplete="off"><button class="button" type="button" data-own-back="goal-unit">Back to list</button></div></div>
+    </div>
+    <label class="switch" id="repeat-row" hidden><input id="goal-repeat" type="checkbox"> Repeat every month through December</label>
+    <label class="switch" id="series-row" hidden><input id="goal-series" type="checkbox"> Apply this edit or delete to the habit in every month</label>
+    <div class="dialog-actions">
+      <button class="button danger" type="button" id="delete-goal" hidden>Delete</button>
+      <button class="button" type="button" data-close>Cancel</button>
+      <button class="button primary" type="submit">Save goal</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="accounts-dialog" aria-labelledby="accounts-title">
+  <form id="accounts-form">
+    <div class="dialog-head"><h2 id="accounts-title">Accounts</h2><button type="button" class="round" data-close data-icon="close" aria-label="Close"></button></div>
+    <p class="hint" id="accounts-lead"></p>
+    <div id="accounts-rows" class="account-rows"></div>
+    <div id="accounts-ideas" class="chips"></div>
+    <p class="accounts-sum">Total <b id="accounts-total" aria-live="polite"></b></p>
+    <p class="pin-error" id="accounts-error" role="alert"></p>
+    <div class="dialog-actions"><button class="button" type="button" data-close>Cancel</button><button class="button primary" type="submit">Save total</button></div>
+  </form>
+</dialog>
+
+<dialog id="welcome-dialog" class="welcome-dialog" aria-labelledby="welcome-title">
+  <form id="welcome-form">
+    <img src="/icon.png" alt="" width="56" height="56">
+    <h2 id="welcome-title">Welcome to Goalbook</h2>
+    <p id="welcome-lead">A private place for your goals for the year. Everything stays on this computer.</p>
+    <label for="welcome-name">What should Goalbook call you?</label>
+    <input id="welcome-name" maxlength="40" autocomplete="given-name" placeholder="Your first name">
+    <label for="welcome-country">Where you live</label>
+    <select id="welcome-country"></select>
+    <label for="welcome-currency">Your currency</label>
+    <select id="welcome-currency"></select>
+    <fieldset id="welcome-plan">
+      <legend>How do you want to start?</legend>
+      <label class="plan-choice"><input type="radio" name="welcome-plan" value="example" checked><span><b>With an example plan</b><small>A year of sample goals, milestones and habits to edit, tick or delete.</small></span></label>
+      <label class="plan-choice"><input type="radio" name="welcome-plan" value="blank"><span><b>With a blank plan</b><small>No goals yet. Add your own with New goal.</small></span></label>
+    </fieldset>
+    <p class="hint" id="welcome-note"></p>
+    <div class="dialog-actions"><button class="button primary" type="submit" id="welcome-go">Start my year</button></div>
+  </form>
+</dialog>
+
+<dialog id="pin-dialog" aria-labelledby="pin-title">
+  <form id="pin-form">
+    <div class="dialog-head"><h2 id="pin-title">PIN and auto-lock</h2><button type="button" class="round" data-close data-icon="close" aria-label="Close"></button></div>
+    <label for="pin-minutes">Lock after no activity for</label>
+    <select id="pin-minutes"><option value="1">1 minute</option><option value="5" selected>5 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option></select>
+    <label for="pin-current">Current PIN</label>
+    <input id="pin-current" type="password" inputmode="numeric" autocomplete="off" maxlength="12">
+    <div class="form-grid">
+      <div><label for="pin-new">New 6-digit PIN (optional)</label><input id="pin-new" type="password" inputmode="numeric" autocomplete="off" maxlength="6"></div>
+      <div><label for="pin-repeat">New PIN again</label><input id="pin-repeat" type="password" inputmode="numeric" autocomplete="off" maxlength="6"></div>
+    </div>
+    <p class="hint">The PIN guards the app. It doesn't encrypt the files or exported backups, so keep FileVault on.</p>
+    <div class="recovery-row"><div><b>Recovery code</b><p class="hint" id="recovery-state"></p></div><button class="button" type="button" id="recovery-make">Make a new code</button></div>
+    <div id="pin-code" hidden></div>
+    <p class="pin-error" id="pin-error" role="alert"></p>
+    <div class="dialog-actions"><button class="button" type="button" data-close>Cancel</button><button class="button primary" id="pin-save" type="submit">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="backup-dialog" aria-labelledby="backup-title">
+  <div class="dialog-head"><h2 id="backup-title">Backup and restore</h2><button type="button" class="round" data-close data-icon="close" aria-label="Close"></button></div>
+  <p>Everything is stored on this computer. Export a copy now and then, and keep it off this computer. One file holds every year, every journal photo and every thankful video.</p>
+  <div class="backup-actions">
+    <button id="export-data" type="button" class="button primary">Export backup</button>
+    <button id="import-button" type="button" class="button">Import backup</button>
+    <input type="file" id="import-data" accept=".goalbook,.json,.zip,application/json,application/zip" hidden>
+  </div>
+  <h3>Automatic snapshots</h3>
+  <p class="hint">One on each day you make changes, before every import, restore or update, and when a phone edits. They don't hold photos or videos.</p>
+  <ul id="snapshots" class="snapshots"></ul>
+  <div id="purge-box" class="purge" hidden>
+    <h3>Removed photos and videos</h3>
+    <p class="hint" id="purge-text"></p>
+    <button class="button danger" id="purge-photos" type="button">Delete them for good</button>
+  </div>
+</dialog>
+
+<dialog id="confirm-dialog" aria-labelledby="confirm-title">
+  <div class="dialog-head"><h2 id="confirm-title">Replace your plan?</h2></div>
+  <p id="confirm-text"></p>
+  <div class="dialog-actions"><button class="button" type="button" data-close>Cancel</button><button class="button primary" type="button" id="confirm-yes">Replace plan</button></div>
+</dialog>
+
+<dialog id="search-dialog" class="search-dialog" aria-label="Find a goal or page">
+  <input id="search-input" type="search" role="combobox" aria-expanded="true" aria-controls="search-results" aria-autocomplete="list" placeholder="Try “books”, “dinner” or “June”" autocomplete="off">
+  <div id="search-results" role="listbox" aria-label="Results"></div>
+  <p id="search-empty" class="empty" hidden>Nothing matches that. Try another word.</p>
+</dialog>
+
+<input type="file" id="photo-input" accept="image/*" multiple hidden aria-label="Choose photos">
+
+<input type="file" id="video-input" accept="video/*,.mov,.mp4,.m4v,.webm" hidden aria-label="Choose a video">
+
+<dialog id="video-dialog" class="video-dialog" aria-labelledby="video-title">
+  <div class="dialog-head"><h2 id="video-title">I'm thankful for…</h2><button type="button" class="round" data-close data-icon="close" aria-label="Close"></button></div>
+  <p id="video-prompt" class="video-prompt">One person, one moment, one small thing. Say why it mattered.</p>
+  <div class="stage"><video id="video-player" playsinline hidden></video><span id="video-clock" class="video-clock" hidden></span></div>
+  <p id="video-message" class="video-message" role="status"></p>
+  <div id="video-actions" class="dialog-actions"></div>
+</dialog>
+
+<dialog id="photo-dialog" class="photo-dialog" aria-labelledby="photo-count">
+  <div class="dialog-head"><h2 id="photo-count">Photo</h2><button type="button" class="round" data-close data-icon="close" aria-label="Close"></button></div>
+  <img id="photo-full" alt="">
+  <label for="photo-caption">Caption</label>
+  <input id="photo-caption" maxlength="200" placeholder="What was happening here?" autocomplete="off">
+  <div class="dialog-actions">
+    <button class="button danger" type="button" id="photo-delete">Remove</button>
+    <button class="round" type="button" id="photo-prev" data-icon="left" aria-label="Previous photo"></button>
+    <button class="round" type="button" id="photo-next" data-icon="right" aria-label="Next photo"></button>
+  </div>
+</dialog>
+
+<dialog id="year-dialog" class="year-dialog" aria-labelledby="year-title">
+  <div class="dialog-head"><h2 id="year-title">Next year</h2><button type="button" class="round" data-close data-icon="close" aria-label="Close"></button></div>
+  <p id="year-lead"></p>
+  <h3>Habits, repeated every month</h3>
+  <ul id="year-habits" class="carry-list"></ul>
+  <h3>Unfinished annual goals</h3>
+  <ul id="year-goals" class="carry-list"></ul>
+  <h3>December's unfinished actions, moved to January</h3>
+  <ul id="year-december" class="carry-list"></ul>
+  <p class="hint" id="year-also"></p>
+  <div class="dialog-actions"><button class="button" type="button" data-close>Close</button><button class="button primary" type="button" id="year-confirm">Create year</button></div>
+</dialog>
+
+<dialog id="phone-dialog" class="phone-dialog" aria-labelledby="phone-title">
+  <div class="dialog-head"><h2 id="phone-title">Phone access</h2><button type="button" class="round" data-close data-icon="close" aria-label="Close"></button></div>
+  <div id="phone-body"></div>
+</dialog>
+
+<div id="pet-panel" class="pet-panel" role="dialog" aria-label="Your pet" hidden></div>
+<div id="badge-pop" class="badge-pop" role="status" aria-live="polite" hidden></div>
+<div id="toast" class="toast"><span id="toast-text"></span><button id="toast-undo" type="button" hidden>Undo</button></div>
+<p id="announcer" class="sr-only" aria-live="polite"></p>
+<div id="tip" class="tip" aria-hidden="true"></div>
+<noscript>Goalbook needs JavaScript to run.</noscript>
+</body>
+</html>

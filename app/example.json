@@ -1,0 +1,637 @@
+{
+ "version": 1,
+ "goals": [
+  {
+   "id": "ex-001",
+   "scope": "annual",
+   "period": "2027",
+   "category": "Career",
+   "text": "Learn one new skill that helps my work.",
+   "done": false
+  },
+  {
+   "id": "ex-002",
+   "scope": "annual",
+   "period": "2027",
+   "category": "Career",
+   "text": "Finish one course or certification.",
+   "done": false,
+   "target": 1,
+   "unit": "courses"
+  },
+  {
+   "id": "ex-003",
+   "scope": "annual",
+   "period": "2027",
+   "category": "Finances",
+   "text": "Build a six-month emergency fund.",
+   "done": false,
+   "fund": true
+  },
+  {
+   "id": "ex-004",
+   "scope": "annual",
+   "period": "2027",
+   "category": "Finances",
+   "text": "Save a set amount every month.",
+   "done": false
+  },
+  {
+   "id": "ex-005",
+   "scope": "annual",
+   "period": "2027",
+   "category": "Projects",
+   "text": "Finish one personal project I'm proud of.",
+   "done": false
+  },
+  {
+   "id": "ex-006",
+   "scope": "annual",
+   "period": "2027",
+   "category": "Health & lifestyle",
+   "text": "Exercise 100 times this year.",
+   "done": false,
+   "target": 100,
+   "unit": "workouts",
+   "rollup": "habit"
+  },
+  {
+   "id": "ex-007",
+   "scope": "annual",
+   "period": "2027",
+   "category": "Health & lifestyle",
+   "text": "Read six books.",
+   "done": false,
+   "target": 6,
+   "unit": "books",
+   "rollup": "quarter"
+  },
+  {
+   "id": "ex-008",
+   "scope": "annual",
+   "period": "2027",
+   "category": "Health & lifestyle",
+   "text": "Visit one place I've never been.",
+   "done": false
+  },
+  {
+   "id": "ex-009",
+   "scope": "annual",
+   "period": "2027",
+   "category": "Personal",
+   "text": "Spend more time with family and friends.",
+   "done": false
+  },
+  {
+   "id": "ex-010",
+   "scope": "quarter",
+   "period": "1",
+   "category": "Milestone",
+   "text": "Pick my skill and start learning.",
+   "done": false
+  },
+  {
+   "id": "ex-011",
+   "scope": "quarter",
+   "period": "1",
+   "category": "Milestone",
+   "text": "Set up my budget and savings plan.",
+   "done": false
+  },
+  {
+   "id": "ex-012",
+   "scope": "quarter",
+   "period": "1",
+   "category": "Milestone",
+   "text": "Read two books.",
+   "done": false,
+   "target": 2,
+   "unit": "books"
+  },
+  {
+   "id": "ex-013",
+   "scope": "quarter",
+   "period": "2",
+   "category": "Milestone",
+   "text": "Start my personal project.",
+   "done": false
+  },
+  {
+   "id": "ex-014",
+   "scope": "quarter",
+   "period": "2",
+   "category": "Milestone",
+   "text": "Have three months of expenses saved.",
+   "done": false
+  },
+  {
+   "id": "ex-015",
+   "scope": "quarter",
+   "period": "2",
+   "category": "Milestone",
+   "text": "Read two books.",
+   "done": false,
+   "target": 2,
+   "unit": "books"
+  },
+  {
+   "id": "ex-016",
+   "scope": "quarter",
+   "period": "3",
+   "category": "Milestone",
+   "text": "Finish the course or certification.",
+   "done": false
+  },
+  {
+   "id": "ex-017",
+   "scope": "quarter",
+   "period": "3",
+   "category": "Milestone",
+   "text": "Plan the trip.",
+   "done": false
+  },
+  {
+   "id": "ex-018",
+   "scope": "quarter",
+   "period": "3",
+   "category": "Milestone",
+   "text": "Read one book.",
+   "done": false,
+   "target": 1,
+   "unit": "books"
+  },
+  {
+   "id": "ex-019",
+   "scope": "quarter",
+   "period": "4",
+   "category": "Milestone",
+   "text": "Finish and share my project.",
+   "done": false
+  },
+  {
+   "id": "ex-020",
+   "scope": "quarter",
+   "period": "4",
+   "category": "Milestone",
+   "text": "Take the trip.",
+   "done": false
+  },
+  {
+   "id": "ex-021",
+   "scope": "quarter",
+   "period": "4",
+   "category": "Milestone",
+   "text": "Read one book.",
+   "done": false,
+   "target": 1,
+   "unit": "books"
+  },
+  {
+   "id": "ex-022",
+   "scope": "month",
+   "period": "01",
+   "category": "Action",
+   "text": "Write down my goals for the year.",
+   "done": false
+  },
+  {
+   "id": "ex-023",
+   "scope": "month",
+   "period": "01",
+   "category": "Action",
+   "text": "Work out my monthly budget.",
+   "done": false
+  },
+  {
+   "id": "ex-024",
+   "scope": "habit",
+   "period": "01",
+   "category": "Habit",
+   "text": "Exercise at least 8 times.",
+   "done": false,
+   "target": 8,
+   "unit": "workouts"
+  },
+  {
+   "id": "ex-025",
+   "scope": "habit",
+   "period": "01",
+   "category": "Habit",
+   "text": "Make time to read.",
+   "done": false
+  },
+  {
+   "id": "ex-026",
+   "scope": "habit",
+   "period": "01",
+   "category": "Habit",
+   "text": "Check in on my money.",
+   "done": false
+  },
+  {
+   "id": "ex-027",
+   "scope": "month",
+   "period": "02",
+   "category": "Action",
+   "text": "Choose a course and sign up.",
+   "done": false
+  },
+  {
+   "id": "ex-028",
+   "scope": "month",
+   "period": "02",
+   "category": "Action",
+   "text": "Open a separate savings account.",
+   "done": false
+  },
+  {
+   "id": "ex-029",
+   "scope": "habit",
+   "period": "02",
+   "category": "Habit",
+   "text": "Exercise at least 8 times.",
+   "done": false,
+   "target": 8,
+   "unit": "workouts"
+  },
+  {
+   "id": "ex-030",
+   "scope": "habit",
+   "period": "02",
+   "category": "Habit",
+   "text": "Make time to read.",
+   "done": false
+  },
+  {
+   "id": "ex-031",
+   "scope": "habit",
+   "period": "02",
+   "category": "Habit",
+   "text": "Check in on my money.",
+   "done": false
+  },
+  {
+   "id": "ex-032",
+   "scope": "month",
+   "period": "03",
+   "category": "Action",
+   "text": "Review the first quarter.",
+   "done": false
+  },
+  {
+   "id": "ex-033",
+   "scope": "habit",
+   "period": "03",
+   "category": "Habit",
+   "text": "Exercise at least 8 times.",
+   "done": false,
+   "target": 8,
+   "unit": "workouts"
+  },
+  {
+   "id": "ex-034",
+   "scope": "habit",
+   "period": "03",
+   "category": "Habit",
+   "text": "Make time to read.",
+   "done": false
+  },
+  {
+   "id": "ex-035",
+   "scope": "habit",
+   "period": "03",
+   "category": "Habit",
+   "text": "Check in on my money.",
+   "done": false
+  },
+  {
+   "id": "ex-036",
+   "scope": "month",
+   "period": "04",
+   "category": "Action",
+   "text": "Sketch out my personal project.",
+   "done": false
+  },
+  {
+   "id": "ex-037",
+   "scope": "habit",
+   "period": "04",
+   "category": "Habit",
+   "text": "Exercise at least 8 times.",
+   "done": false,
+   "target": 8,
+   "unit": "workouts"
+  },
+  {
+   "id": "ex-038",
+   "scope": "habit",
+   "period": "04",
+   "category": "Habit",
+   "text": "Make time to read.",
+   "done": false
+  },
+  {
+   "id": "ex-039",
+   "scope": "habit",
+   "period": "04",
+   "category": "Habit",
+   "text": "Check in on my money.",
+   "done": false
+  },
+  {
+   "id": "ex-040",
+   "scope": "month",
+   "period": "05",
+   "category": "Action",
+   "text": "Book a health check-up.",
+   "done": false
+  },
+  {
+   "id": "ex-041",
+   "scope": "habit",
+   "period": "05",
+   "category": "Habit",
+   "text": "Exercise at least 8 times.",
+   "done": false,
+   "target": 8,
+   "unit": "workouts"
+  },
+  {
+   "id": "ex-042",
+   "scope": "habit",
+   "period": "05",
+   "category": "Habit",
+   "text": "Make time to read.",
+   "done": false
+  },
+  {
+   "id": "ex-043",
+   "scope": "habit",
+   "period": "05",
+   "category": "Habit",
+   "text": "Check in on my money.",
+   "done": false
+  },
+  {
+   "id": "ex-044",
+   "scope": "month",
+   "period": "06",
+   "category": "Action",
+   "text": "Review the first half of the year.",
+   "done": false
+  },
+  {
+   "id": "ex-045",
+   "scope": "habit",
+   "period": "06",
+   "category": "Habit",
+   "text": "Exercise at least 8 times.",
+   "done": false,
+   "target": 8,
+   "unit": "workouts"
+  },
+  {
+   "id": "ex-046",
+   "scope": "habit",
+   "period": "06",
+   "category": "Habit",
+   "text": "Make time to read.",
+   "done": false
+  },
+  {
+   "id": "ex-047",
+   "scope": "habit",
+   "period": "06",
+   "category": "Habit",
+   "text": "Check in on my money.",
+   "done": false
+  },
+  {
+   "id": "ex-048",
+   "scope": "month",
+   "period": "07",
+   "category": "Action",
+   "text": "Plan a day out with family or friends.",
+   "done": false
+  },
+  {
+   "id": "ex-049",
+   "scope": "habit",
+   "period": "07",
+   "category": "Habit",
+   "text": "Exercise at least 8 times.",
+   "done": false,
+   "target": 8,
+   "unit": "workouts"
+  },
+  {
+   "id": "ex-050",
+   "scope": "habit",
+   "period": "07",
+   "category": "Habit",
+   "text": "Make time to read.",
+   "done": false
+  },
+  {
+   "id": "ex-051",
+   "scope": "habit",
+   "period": "07",
+   "category": "Habit",
+   "text": "Check in on my money.",
+   "done": false
+  },
+  {
+   "id": "ex-052",
+   "scope": "month",
+   "period": "08",
+   "category": "Action",
+   "text": "Clear out one thing I don't need.",
+   "done": false
+  },
+  {
+   "id": "ex-053",
+   "scope": "habit",
+   "period": "08",
+   "category": "Habit",
+   "text": "Exercise at least 8 times.",
+   "done": false,
+   "target": 8,
+   "unit": "workouts"
+  },
+  {
+   "id": "ex-054",
+   "scope": "habit",
+   "period": "08",
+   "category": "Habit",
+   "text": "Make time to read.",
+   "done": false
+  },
+  {
+   "id": "ex-055",
+   "scope": "habit",
+   "period": "08",
+   "category": "Habit",
+   "text": "Check in on my money.",
+   "done": false
+  },
+  {
+   "id": "ex-056",
+   "scope": "month",
+   "period": "09",
+   "category": "Action",
+   "text": "Review the third quarter.",
+   "done": false
+  },
+  {
+   "id": "ex-057",
+   "scope": "habit",
+   "period": "09",
+   "category": "Habit",
+   "text": "Exercise at least 8 times.",
+   "done": false,
+   "target": 8,
+   "unit": "workouts"
+  },
+  {
+   "id": "ex-058",
+   "scope": "habit",
+   "period": "09",
+   "category": "Habit",
+   "text": "Make time to read.",
+   "done": false
+  },
+  {
+   "id": "ex-059",
+   "scope": "habit",
+   "period": "09",
+   "category": "Habit",
+   "text": "Check in on my money.",
+   "done": false
+  },
+  {
+   "id": "ex-060",
+   "scope": "month",
+   "period": "10",
+   "category": "Action",
+   "text": "Try something I've never done.",
+   "done": false
+  },
+  {
+   "id": "ex-061",
+   "scope": "habit",
+   "period": "10",
+   "category": "Habit",
+   "text": "Exercise at least 8 times.",
+   "done": false,
+   "target": 8,
+   "unit": "workouts"
+  },
+  {
+   "id": "ex-062",
+   "scope": "habit",
+   "period": "10",
+   "category": "Habit",
+   "text": "Make time to read.",
+   "done": false
+  },
+  {
+   "id": "ex-063",
+   "scope": "habit",
+   "period": "10",
+   "category": "Habit",
+   "text": "Check in on my money.",
+   "done": false
+  },
+  {
+   "id": "ex-064",
+   "scope": "month",
+   "period": "11",
+   "category": "Action",
+   "text": "Write thank-you notes to people who helped me.",
+   "done": false
+  },
+  {
+   "id": "ex-065",
+   "scope": "habit",
+   "period": "11",
+   "category": "Habit",
+   "text": "Exercise at least 8 times.",
+   "done": false,
+   "target": 8,
+   "unit": "workouts"
+  },
+  {
+   "id": "ex-066",
+   "scope": "habit",
+   "period": "11",
+   "category": "Habit",
+   "text": "Make time to read.",
+   "done": false
+  },
+  {
+   "id": "ex-067",
+   "scope": "habit",
+   "period": "11",
+   "category": "Habit",
+   "text": "Check in on my money.",
+   "done": false
+  },
+  {
+   "id": "ex-068",
+   "scope": "month",
+   "period": "12",
+   "category": "Action",
+   "text": "Look back at the year and plan the next one.",
+   "done": false
+  },
+  {
+   "id": "ex-069",
+   "scope": "habit",
+   "period": "12",
+   "category": "Habit",
+   "text": "Exercise at least 8 times.",
+   "done": false,
+   "target": 8,
+   "unit": "workouts"
+  },
+  {
+   "id": "ex-070",
+   "scope": "habit",
+   "period": "12",
+   "category": "Habit",
+   "text": "Make time to read.",
+   "done": false
+  },
+  {
+   "id": "ex-071",
+   "scope": "habit",
+   "period": "12",
+   "category": "Habit",
+   "text": "Check in on my money.",
+   "done": false
+  }
+ ],
+ "notes": {},
+ "finances": {},
+ "settings": {
+  "netWorth": null,
+  "income": null
+ },
+ "daily": {
+  "habits": [
+   {
+    "id": "ex-d1",
+    "text": "Drink enough water"
+   },
+   {
+    "id": "ex-d2",
+    "text": "Move for 20 minutes"
+   },
+   {
+    "id": "ex-d3",
+    "text": "Read for 10 minutes"
+   }
+  ],
+  "days": {}
+ }
+}

@@ -1,0 +1,33 @@
+@font-face{font-family:Bricolage;src:url(/fonts/display.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:Figtree;src:url(/fonts/body.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{color-scheme:light dark;--bg:#eaf4f0;--ink:#082d39;--muted:#41595f;--field:#fff;--edge:#7b9699;--accent:#08675f;--on-accent:#fff;--soft:#d3e7df;--bad:#a52a3a}
+@media(prefers-color-scheme:dark){:root{--bg:#071f27;--ink:#eaf6f2;--muted:#a3bfbe;--field:#0a2630;--edge:#698b90;--accent:#7fdccb;--on-accent:#06252b;--soft:#12383f;--bad:#ffabb4}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Figtree,-apple-system,sans-serif}
+.top{display:flex;align-items:center;gap:12px;padding:max(12px,env(safe-area-inset-top)) 18px 12px;background:#082d39;color:#eff9f5}
+.top img{border-radius:11px}
+.top strong{font:750 24px/1 Bricolage,sans-serif}
+main{max-width:520px;margin:auto;padding:22px 18px max(28px,env(safe-area-inset-bottom))}
+h1{margin:0 0 14px;font:760 34px/1.05 Bricolage,sans-serif;text-wrap:balance}
+#pair{padding-top:30px}
+#pair>p{color:var(--muted);margin:0 0 22px}
+label{display:block;margin:14px 0 5px;color:var(--muted);font-size:15px;font-weight:650}
+input,select{width:100%;min-height:52px;padding:10px 12px;border:1px solid var(--edge);border-radius:14px;background:var(--field);color:var(--ink);font:inherit}
+input::placeholder{color:var(--muted);opacity:.8}
+#code{font-size:30px;letter-spacing:.22em;text-align:center}
+.pickers{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+.pickers.single{grid-template-columns:minmax(0,1fr)}
+.big{width:100%;min-height:58px;margin-top:16px;border:0;border-radius:16px;background:var(--accent);color:var(--on-accent);font:inherit;font-weight:750;cursor:pointer}
+.second{margin-top:10px;background:var(--soft);color:var(--ink)}
+.big:disabled{opacity:.5}
+:focus-visible{outline:3px solid #f0a21c;outline-offset:3px}
+.island{height:170px;margin-bottom:14px;border-radius:22px;background:#2fb3b8}
+.island svg{display:block;width:100%;height:100%}
+.result{margin:14px 0 0;font-weight:700}
+.result:empty,.error:empty{display:none}
+.error,.result.bad{color:var(--bad)}
+.sent{list-style:none;margin:8px 0 0;padding:0}
+.sent li{padding:8px 0;border-bottom:1px solid var(--soft);font-size:15px;overflow-wrap:anywhere}
+.small,.wait{color:var(--muted);font-size:15px}
+.wait{padding:50px 0;text-align:center}
