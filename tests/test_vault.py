@@ -1,5 +1,6 @@
 """End-to-end test with disposable encrypted disk images on macOS."""
 import secrets
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -25,6 +26,9 @@ class Vault(unittest.TestCase):
             backup = vault.seal(source, password)
             with self.assertRaises(ValueError):
                 vault.seal(source, password)
+            with self.assertRaises(subprocess.CalledProcessError):
+                with vault.mounted(backup, secrets.token_hex(24)):
+                    self.fail("Opened encrypted backup with an unrelated passphrase")
             with vault.mounted(backup, password) as volume:
                 self.assertEqual((volume / source.name).read_bytes(), source.read_bytes())
 
