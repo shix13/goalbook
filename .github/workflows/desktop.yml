@@ -1,0 +1,49 @@
+name: Desktop packages
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        if: runner.os != 'Linux'
+        with:
+          python-version: '3.12'
+      - if: runner.os != 'Linux'
+        run: python -m pip install pyinstaller==6.22.3 Pillow==13.0.0
+      - if: runner.os == 'macOS'
+        run: |
+          python packaging-desktop/freeze.py --universal
+          dist/Goalbook.app/Contents/MacOS/Goalbook --smoke-test
+          bash packaging-desktop/mac.sh
+      - if: runner.os == 'Windows'
+        run: |
+          python packaging-desktop/freeze.py
+          if ($LASTEXITCODE) { exit 1 }
+          iscc packaging-desktop/windows.iss
+          if ($LASTEXITCODE) { exit 1 }
+          $setup = Start-Process dist/Goalbook-2.12-Windows-x64-Setup.exe -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
+          if ($setup.ExitCode) { exit 1 }
+          $app = Start-Process "$env:LOCALAPPDATA\Programs\Goalbook\Goalbook.exe" -ArgumentList '--smoke-test' -Wait -PassThru
+          if ($app.ExitCode) { exit 1 }
+      - if: runner.os == 'Linux'
+        run: |
+          bash packaging-desktop/linux.sh
+          sudo apt-get update -qq
+          sudo apt-get install -y ./dist/*.deb xvfb xauth
+          xvfb-run -a /usr/bin/python3 -B /usr/share/goalbook/bin/desktop.py --smoke-test
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: Goalbook-${{ runner.os }}
+          path: |
+            dist/*.exe
+            dist/*.dmg
+            dist/*.deb
+          if-no-files-found: error

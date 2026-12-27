@@ -24,3 +24,8 @@ Goalbook recovery code*.txt
 # Optional encrypted storage
 *.sparsebundle/
 *.dmg
+
+# Desktop packaging
+/build/
+/dist/
+/Goalbook.spec
