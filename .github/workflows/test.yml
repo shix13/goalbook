@@ -1,0 +1,29 @@
+name: Tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/test_render.js
+      - run: python tests/test_server.py
+      - if: runner.os == 'macOS'
+        run: |
+          bash -n 'Install Goalbook.command'
+          bash -n app/launch.sh
+          python tests/test_vault.py
+          bash scripts/package-macos.sh --check

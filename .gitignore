@@ -20,3 +20,7 @@ pin.json
 tracker*.json
 Goalbook recovery code*.txt
 *.app/
+
+# Optional encrypted storage
+*.sparsebundle/
+*.dmg

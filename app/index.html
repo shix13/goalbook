@@ -64,7 +64,7 @@
     <div id="gate-code" hidden></div>
     <p class="forgot" id="gate-hint" hidden>Forgot your PIN? The steps are in docs/guide.txt, the file that came with Goalbook, under PIN AND AUTO-LOCK.</p>
     <details class="forgot" id="gate-forgot" hidden><summary>Forgot PIN?</summary>
-      <ol><li>On the laptop, open Terminal and run this. It removes only the PIN. Your data stays.<code id="gate-reset"></code></li><li>Reload this page and create a new PIN.</li></ol>
+      <ol><li>On the laptop, locate the data folder for this library. For an encrypted vault, use the mounted Goalbook volume. Rename pin.json to pin.old and keep it private.</li><li>Reload this page and create a new PIN.</li></ol>
     </details>
   </div>
 </div>
@@ -196,6 +196,7 @@
 <dialog id="backup-dialog" aria-labelledby="backup-title">
   <div class="dialog-head"><h2 id="backup-title">Backup and restore</h2><button type="button" class="round" data-close data-icon="close" aria-label="Close"></button></div>
   <p>Everything is stored on this computer. Export a copy now and then, and keep it off this computer. One file holds every year, every journal photo and every thankful video.</p>
+  <p class="hint">Exports are unencrypted. Keep them private. On macOS, use vault.py --seal from the source folder to protect a copy. Your PIN cannot recover a lost vault passphrase.</p>
   <div class="backup-actions">
     <button id="export-data" type="button" class="button primary">Export backup</button>
     <button id="import-button" type="button" class="button">Import backup</button>

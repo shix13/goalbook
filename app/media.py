@@ -167,8 +167,10 @@ class Photos:
                         clips[inner] = entry
                     elif PLAN_FILE.fullmatch(inner):
                         state = validate(parse(self.read_entry(archive, entry, PLAN_BYTES)))
-                        # goalbook.json repeats one of the years, so they agree.
-                        states[state.get("year", 2027)] = state
+                        year = state.get("year", 2027)
+                        if inner not in ("goalbook.json", "years/%d.json" % year) or (year in states and states[year] != state):
+                            raise ValueError("Backup contains inconsistent years")
+                        states[year] = state
                 return work(archive, states, photos, videos.Videos.entries(clips, states))
         except (zipfile.BadZipFile, KeyError, IndexError, TypeError, AttributeError, RuntimeError,
                 NotImplementedError, EOFError, OverflowError, zlib.error):
@@ -195,16 +197,16 @@ class Photos:
                     {"videos": whole, "damagedVideos": len(clips) - whole})
         return self.open_backup(token, parse, validate, work)
 
-    def restore_photos(self, token, parse, validate):
+    def stage_restore(self, token, parse, validate, staged):
         def work(archive, states, photos, clips):
-            self.videos.restore(archive, clips)
+            staged.videos.restore(archive, clips)
             for key in set().union(*[photo_ids(state) for state in states.values()]).intersection(photos):
                 try:
                     raw = self.read_entry(archive, photos[key], PHOTO_BYTES)
                 except (zipfile.BadZipFile, zlib.error, EOFError):
                     continue
                 if name_of(raw) == key and is_jpeg(raw):
-                    self.keep(raw, key)
+                    staged.keep(raw, key)
             return states
         return self.open_backup(token, parse, validate, work)
 

@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Private, dependency-free local HTTP server for Goalbook 2027."""
 import argparse
+from contextlib import ExitStack, suppress
+import tempfile
 import datetime
+import filecmp
 import json
 import math
 import os
@@ -24,10 +27,11 @@ import years
 
 try:
     import fcntl
-except ImportError:  # Windows has no fcntl; the single-writer guard is skipped there.
+except ImportError:  # Windows releases byte-range locks when the handle closes.
+    import msvcrt
     fcntl = None
 
-VERSION = "2.11.1"  # keep in step with WANT in launch.sh
+VERSION = "2.12"  # keep in step with WANT in launch.sh
 APP = pathlib.Path(__file__).resolve().parent
 DEFAULT_DATA = pathlib.Path.home() / "Library/Application Support/Goal Tracker 2027/data"
 MAX_BYTES = 8_000_000
@@ -418,13 +422,16 @@ class Store:
         self.sessions = set()
         self.notice = path.with_name("recovered.txt")
         path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-        if fcntl:
-            self.guard = open(path.parent / ".lock", "a")
-            try:
+        self.guard = open(path.parent / ".lock", "a+b")
+        try:
+            if fcntl:
                 fcntl.flock(self.guard, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except OSError:
-                self.guard.close()
-                raise SystemExit("Another Goalbook server is already using " + str(path.parent))
+            else:
+                self.guard.seek(0)
+                msvcrt.locking(self.guard.fileno(), msvcrt.LK_NBLCK, 1)
+        except OSError:
+            self.guard.close()
+            raise SystemExit("Another Goalbook server is already using " + str(path.parent))
         try:
             self.open(initial)
         except NewerFormat:
@@ -682,28 +689,74 @@ class Library:
                 target.commit(validate(state))
 
     def restore(self, token):
-        with self.lock:
-            states = self.photos.restore_photos(token, parse_json, validate)
-            for year in states:
+        # Decode and validate media away from the live library. A bad last
+        # clip must never replace a good first clip.
+        with self.lock, tempfile.TemporaryDirectory(dir=self.data) as folder, ExitStack() as locks:
+            root = pathlib.Path(folder)
+            staged = media.Photos(root / "photos")
+            states = self.photos.stage_restore(token, parse_json, validate, staged)
+            for year in sorted(states):
                 store = self.stores.get(year)
-                if store is not None and store.problem and not store.restorable:
-                    raise ValueError(store.problem)
-            for year, state in sorted(states.items()):
-                store = self.stores.get(year)
-                if store is None:
-                    folder = self.data / "years"
-                    folder.mkdir(exist_ok=True, mode=0o700)
-                    found = dict(self.stores)
-                    found[year] = Store(folder / str(year) / "tracker.json", year, state, self.photos)
-                    self.stores = found
-                    if found[year].problem:
-                        raise ValueError(found[year].problem)
-                    if found[year].state == state:
+                if store:
+                    locks.enter_context(store.lock)
+                    if store.problem and not store.restorable:
+                        raise ValueError(store.problem)
+            videos = self.photos.videos
+            locks.enter_context(videos.lock)
+            updated = dict(self.stores)
+            with ExitStack() as undo:
+                for year, state in sorted(states.items()):
+                    store = updated.get(year)
+                    if store is None:
+                        path = self.data / "years" / str(year) / "tracker.json"
+                        if path.exists() or path.with_name("tracker.prev.json").exists():
+                            raise ValueError("Reopen Goalbook before restoring this year")
+                        undo.callback(path.unlink, missing_ok=True)
+                        undo.callback(path.with_name("tracker.prev.json").unlink, missing_ok=True)
+                        store = Store(path, year, state, self.photos)
+                        undo.callback(store.guard.close)
+                        if store.problem:
+                            raise ValueError(store.problem)
+                        updated[year] = store
+                    else:
+                        # commit replaces fields without mutating the previous plan.
+                        undo.callback(vars(store).update, vars(store).copy())
+                        for path in (store.path, store.previous):
+                            if path.exists():
+                                saved = root / (str(year) + path.name)
+                                store.private_copy(path, saved)
+                                undo.callback(os.replace, saved, path)
+                            else:
+                                undo.callback(path.unlink, missing_ok=True)
+                        store.commit(state, replacing=True)
+
+                # Photos are content-addressed. Never replace an intact copy.
+                for photo in staged.folder.glob("*.jpg"):
+                    if not self.photos.intact(photo.stem):
+                        self.photos.folder.mkdir(mode=0o700, exist_ok=True)
+                        target = self.photos.path(photo.stem)
+                        if target.exists():
+                            saved = root / photo.name
+                            os.replace(target, saved)
+                            undo.callback(os.replace, saved, target)
+                        else:
+                            undo.callback(target.unlink, missing_ok=True)
+                        os.replace(photo, target)
+                for clip in staged.videos.everything(states):
+                    videos.folder.mkdir(mode=0o700, exist_ok=True)
+                    current = videos.current(clip.stem)
+                    if current and filecmp.cmp(current, clip, shallow=False):
                         continue
-                    store = found[year]
-                with store.lock:
-                    store.commit(state, replacing=True)
-            self.photos.clear_incoming()
+                    previous = videos.set_aside(clip.stem)
+                    if previous:
+                        undo.callback(videos.bring_back, clip.stem, previous)
+                    else:
+                        undo.callback((videos.folder / clip.name).unlink, missing_ok=True)
+                    os.replace(clip, videos.folder / clip.name)
+                self.stores = updated
+                undo.pop_all()
+            with suppress(OSError):
+                (self.photos.incoming / token).unlink()
             return sorted(states)
 
     def purge(self, keep):

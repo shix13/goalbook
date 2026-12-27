@@ -70,7 +70,8 @@ class Integration(unittest.TestCase):
         restored["state"]["goals"][0]["id"] = restored["state"]["goals"][1]["id"]
         self.assertEqual(self.req("/api/state",restored)[0],400)
         self.assertEqual(json.loads(self.req("/api/state")[1])["revision"],1)
-        self.assertEqual(pathlib.Path(self.tmp.name,"tracker.json").stat().st_mode & 0o777,0o600)
+        if sys.platform != "win32":  # POSIX permission bits
+            self.assertEqual(pathlib.Path(self.tmp.name,"tracker.json").stat().st_mode & 0o777,0o600)
     def post_first_change(self):
         data=json.loads(self.req("/api/state")[1])
         data["state"]["goals"][0]["done"]=True
@@ -196,7 +197,8 @@ class Integration(unittest.TestCase):
         self.assertEqual(self.req("/api/export?ticket="+ticket)[0],401)
         saved=pathlib.Path(self.tmp.name,"pin.json")
         self.assertNotIn("482915",saved.read_text())
-        self.assertEqual(saved.stat().st_mode&0o777,0o600)
+        if sys.platform != "win32":  # POSIX permission bits
+            self.assertEqual(saved.stat().st_mode&0o777,0o600)
         for _ in range(4):self.assertEqual(self.req("/api/pin/unlock",{"pin":"000001"})[0],403)
         self.assertEqual(self.req("/api/pin/unlock",{"pin":"000001"})[0],429)
         self.assertEqual(self.req("/api/pin/unlock",{"pin":"482915"})[0],429)
@@ -470,6 +472,66 @@ class Integration(unittest.TestCase):
         self.assertEqual((found["videos"],found["damagedVideos"]),(1,0))
         self.assertEqual(self.req("/api/restore",{"token":found["token"]})[0],200)
         self.assertEqual(self.req("/videos/2027-01")[1],stored)
+    def test_inconsistent_backup_is_rejected(self):
+        import io, zipfile
+        state = json.loads(self.req("/api/state")[1])["state"]
+        data = io.BytesIO()
+        with zipfile.ZipFile(data, "w") as archive:
+            archive.writestr("goalbook.json", json.dumps(state))
+            archive.writestr("years/2027.json", json.dumps(dict(state, notes={"01": "different"})))
+        self.assertEqual(self.post_raw("/api/unpack", data.getvalue(), "application/zip")[0], 400)
+        self.assertEqual(json.loads(self.req("/api/state")[1])["state"], state)
+
+    def test_restore_rolls_back_after_late_failure(self):
+        import io, os
+        from unittest.mock import patch
+        sys.path.insert(0, str(APP))
+        import server, years
+        with tempfile.TemporaryDirectory() as folder:
+            root = pathlib.Path(folder)
+            library = server.Library(root)
+            first = library.stores[2027]
+            videos = library.photos.videos
+            def record(key, content):
+                clip = self.clip(content)
+                videos.save(io.BytesIO(clip), len(clip), key)
+            try:
+                states = library.states()
+                states[2028] = years.next_year(states[2027], [], [])
+                for key in ("2027-01", "2027-02"):
+                    record(key, b"archive")
+                library.photos.pack(states, 2027, root / "export")
+                raw = (root / "export").read_bytes()
+                token = library.photos.receive(io.BytesIO(raw), len(raw))
+                first.commit(dict(first.state, notes={"01": "keep this"}))
+                before = first.path.read_bytes()
+                for key in ("2027-01", "2027-02"):
+                    record(key, b"current")
+                first.problem = "Year unavailable"
+                with self.assertRaisesRegex(ValueError, "Year unavailable"):
+                    library.restore(token)
+                self.assertIn(b"current", videos.current("2027-01").read_bytes())
+                first.problem = None
+                replace = os.replace
+                def fail_second(source, target):
+                    if pathlib.Path(source).name == "2027-02.mp4" and pathlib.Path(target).parent == videos.folder:
+                        raise OSError("simulated write failure")
+                    return replace(source, target)
+                with patch.object(os, "replace", fail_second), self.assertRaisesRegex(OSError, "simulated"):
+                    library.restore(token)
+                self.assertEqual(first.path.read_bytes(), before)
+                self.assertEqual(first.state["notes"]["01"], "keep this")
+                self.assertEqual(first.revision, 1)
+                self.assertFalse((root / "years/2028/tracker.json").exists())
+                self.assertNotIn(2028, library.stores)
+                for key in ("2027-01", "2027-02"):
+                    self.assertIn(b"current", videos.current(key).read_bytes())
+                self.assertEqual(library.restore(token), [2027, 2028])
+                self.assertIn(b"archive", videos.current("2027-02").read_bytes())
+            finally:
+                for store in library.stores.values():
+                    store.guard.close()
+
     def test_money_fields(self):
         data=json.loads(self.req("/api/state")[1])
         data["state"]["settings"]={"cashStart":0,"fundStart":0,"investedStart":5,"debtStart":0,"investMonthly":0}

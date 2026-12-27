@@ -3,7 +3,6 @@
 (root => {
   const CHOICES = [1, 5, 15, 30], TOUCH_EVERY = 15000, WARNING = 30000;
   const BUSY_LIMIT = 30 * 60000; // recording, playing or uploading holds the lock off this long at most
-  const RESET = 'rm "$HOME/Library/Application Support/Goal Tracker 2027/data/pin.json"';
   const HOLD = /^\/api\/(video|photo|unpack|restore)$/; // uploads that count as activity while they run
   const $ = id => document.getElementById(id);
   const page = Math.random().toString(36).slice(2);
@@ -183,11 +182,9 @@
     $("gate-text").textContent = note || (fresh
       ? phone ? "Create the PIN on your laptop first, then reload this page." : "Choose 6 digits. You'll type them each time you open Goalbook."
       : damaged ? "Your data is safe. Reset the PIN to get back in." : "Goalbook is locked.");
-    // The reset command is only shown when the PIN file is damaged and there is no other way in.
     // Otherwise anyone passing by the lock screen would be handed the way around it.
     $("gate-forgot").hidden = !damaged;
     $("gate-forgot").open = damaged;
-    $("gate-reset").textContent = damaged ? RESET : "";
     hasCode = status.recovery !== false;
     const canRecover = !fresh && !damaged && !phone;
     $("gate-recover-link").hidden = !(canRecover && status.recovery);

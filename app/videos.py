@@ -9,7 +9,6 @@ import secrets
 import shutil
 import threading
 import time
-import zlib
 
 import disk
 
@@ -201,16 +200,6 @@ class Videos:
             while part.read(CHUNK):
                 pass  # reading to the end checks the CRC
 
-    def same(self, key, entry):
-        path = self.current(key)
-        if path is None or path.stat().st_size != entry.file_size:
-            return False
-        crc = 0
-        with open(str(path), "rb") as source:
-            for chunk in iter(lambda: source.read(CHUNK), b""):
-                crc = zlib.crc32(chunk, crc)
-        return crc == entry.CRC
-
     def restore(self, archive, entries):
         for key, entry in sorted(entries.items()):
             try:
@@ -219,6 +208,5 @@ class Videos:
                 if isinstance(error, OSError):
                     raise
                 continue  # a damaged one was counted when the backup was checked
-            if not self.same(key, entry):
-                with archive.open(entry) as part:
-                    self.save(part, entry.file_size, key)
+            with archive.open(entry) as part:
+                self.save(part, entry.file_size, key)

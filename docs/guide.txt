@@ -66,6 +66,8 @@ PIN AND AUTO-LOCK
 * Forgot it? On the lock screen choose "Forgot your PIN? Use your recovery
   code", type the code and a new PIN. Each code works once: you get a new
   one straight away. Make a new code any time under PIN and auto-lock.
+* The following reset applies only to the standard macOS data folder.
+  For a vault or a custom data folder, do not use this command.
 * Lost the code as well? Run this in Terminal, reload, and create a new PIN
   (your goals and data stay):
     rm "$HOME/Library/Application Support/Goal Tracker 2027/data/pin.json"
@@ -143,8 +145,21 @@ No cloud hosting, accounts, email access, AI or analytics. The app never
 connects to the internet.
 Your data is automatically saved as a local JSON file:
 ~/Library/Application Support/Goal Tracker 2027/data/tracker.json
-Photos are in data/photos. Keep occasional exported backups (a .zip with photos). Financial data is stored locally in plain
-JSON (not encrypted); account/disk encryption protects access to your Mac.
+Photos are in data/photos. Standard plans and financial data are plain JSON.
+Use FileVault to protect the Mac while it is shut down.
+
+OPTIONAL ENCRYPTION ON MACOS
+Start python3 vault.py from the source folder and open http://127.0.0.1:18728.
+The vault is a separate library in Goalbook.sparsebundle beside the data folder.
+Existing plans stay in place. To transfer them, export a .goalbook backup,
+import it in the vault and verify it after reopening. The original files remain.
+Use Ctrl+C and wait for the disk to eject. A locked PIN screen leaves it mounted.
+The PIN recovery code cannot recover a lost disk passphrase.
+To protect a downloaded backup, run python3 vault.py --seal "/path/to/file.goalbook".
+This leaves the original untouched. Mount the resulting .goalbook.dmg in Finder
+to import the enclosed .goalbook file, then eject it.
+
+STANDARD DESKTOP LAUNCHER
 Closing the browser does not stop the small local server. It may continue
 running in the background during your login session. The Desktop app can
 reopen it when necessary. You can restart the server by logging out and in.
@@ -152,7 +167,9 @@ Re-running the installer updates the app, restarts its server, saves a
 snapshot first, and preserves the data folder.
 Automatic snapshots are kept in data/backups (and in data/years/YEAR/backups).
 They do not copy photos or videos, so export a backup too: one .goalbook file holds
-every year, photo and video. It is a zip file under another name.
+every year and its available photos and videos. Keep the .goalbook extension.
+If a restore fails, check your current plan before retrying. Plan snapshots
+do not undo media changes. Keep a full export before restoring.
 Removed photos stay on disk until you choose Delete them for good under
 Backup and restore (offered 10 minutes after removal). If tracker.json is damaged, the
 last good copy is restored and the damaged file is kept next to it.
