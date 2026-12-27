@@ -6,13 +6,29 @@ Turn annual goals into monthly actions and weekly habits. Goalbook runs on your 
 
 [Download the launch video (MP4, 1 min 7 sec)](https://github.com/shix13/goalbook/releases/download/v2.11.1/Goalbook-Launch.mp4) · [English captions (SRT)](https://github.com/shix13/goalbook/releases/download/v2.11.1/Goalbook-Launch.en.srt)
 
+## Download Goalbook 2.12
+
+| Computer | Download | Install |
+| --- | --- | --- |
+| Mac (Apple Silicon and Intel) | [Mac disk image](https://github.com/shix13/goalbook/releases/download/v2.12/Goalbook-2.12-Mac-Universal.dmg) | Open the DMG, drag **Goalbook** to **Applications**, then open it there. |
+| Windows 10 or 11 (x64) | [Windows setup](https://github.com/shix13/goalbook/releases/download/v2.12/Goalbook-2.12-Windows-x64-Setup.exe) | Run the installer and open **Goalbook** from Start. |
+| Ubuntu or Debian desktop | [Linux package](https://github.com/shix13/goalbook/releases/download/v2.12/Goalbook-2.12-Linux.deb) | Open the DEB in your software installer, install the required packages and find **Goalbook** in the app menu. |
+
+**Keep the Goalbook window open** while you use the browser. Choose **Open in browser** to reopen your plan. Wait for “All saved” before closing the window. Close any older Goalbook server before starting the new app.
+
+The Mac and Windows apps include Python. On Linux the package manager installs Python and Tk. The Windows build supports the desktop planner. Phone pairing requires network tools typically available on macOS and Linux.
+
+**First launch.** The Mac build lacks Apple notarization and the Windows installer is unsigned. You may see a warning. Only proceed if you trust the download. See [Apple’s first-open guidance](https://support.apple.com/en-us/102445) if the Mac app is blocked.
+
+These downloads use the standard local library. They leave the separate encrypted vault unchanged. The PIN locks the app interface. Standard files and exports remain unencrypted.
+
 ![Voyage dashboard showing twelve islands and a demo year in progress](docs/voyage.png)
 
 | Weekly habits and streaks | Annual goals and progress |
 | --- | --- |
 | [![Weekly planner with daily habits and a weekly review](docs/week.png)](docs/week.png) | [![Annual goals grouped by category](docs/goals.png)](docs/goals.png) |
 
-## Try it locally
+## Run from source
 
 You need Python 3.8 or newer and a modern browser. No package installation or online account is required.
 
@@ -25,9 +41,9 @@ On macOS, choose the [encrypted vault](#encrypted-vault-on-macos) before enterin
 
 Keep the terminal open while using Goalbook. Press Ctrl+C to stop it.
 
-### Install on macOS
+### Alternative macOS shortcut for source users
 
-This release is distributed as source. Apple has not notarized the installer. For a Desktop shortcut, review [the installer](Install%20Goalbook.command) and run `bash "Install Goalbook.command"` from the project folder. It creates **Goalbook 2027.app** on your Desktop and starts a local server. Allow Desktop access if prompted. Running the installer again updates the app and keeps your data.
+For a Desktop shortcut that uses your own Python installation, review [the installer](Install%20Goalbook.command) and run `bash "Install Goalbook.command"` from the project folder. It creates **Goalbook 2027.app** on your Desktop and starts a local server. Allow Desktop access if prompted. Running the installer again updates the app and keeps your data.
 
 ## Plan your year
 
@@ -58,6 +74,8 @@ To migrate, export a full backup from the standard library, import it into the v
 Run `python3 vault.py --seal "/path/to/backup.goalbook"`. This creates a separate password-protected `.goalbook.dmg` alongside the original. Open the DMG in Finder, then import the enclosed `.goalbook` file from **Backup and restore**. Eject the disk image when finished. Store only the encrypted copy off-device if you need confidentiality.
 
 ## Development
+
+The [Desktop packages workflow](.github/workflows/desktop.yml) builds and tests these downloads from a clean checkout. The [launcher](packaging-desktop/desktop.py) starts the same local server as the source version.
 
 Run the core suites from the repository root with Python 3 and a recent Node.js release. The server tests use temporary data and local ports.
 
