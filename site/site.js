@@ -15,3 +15,22 @@ for (const button of document.querySelectorAll('[data-photo]')) {
   };
 }
 document.querySelector('.watch').onclick = () => document.querySelector('video').play().catch(() => {});
+
+// A cached Pages response can outlive a release. Keep the static links if GitHub is offline.
+async function refreshDownloads() {
+  const repo = 'shix13/goalbook';
+  const response = await fetch('https://api.github.com/repos/' + repo + '/releases/latest', {credentials: 'omit'});
+  if (!response.ok) return;
+  const {tag_name: tag, assets} = await response.json();
+  if (!/^v\d+\.\d+(\.\d+)?$/.test(tag)) return;
+  const suffixes = {mac:'Mac-Universal.dmg', windows:'Windows-x64-Setup.exe', linux:'Linux.deb'};
+  const links = [...document.querySelectorAll('[data-os]')].map(button => {
+    const name = 'Goalbook-' + tag.slice(1) + '-' + suffixes[button.dataset.os];
+    if (!assets.some(asset => asset.name === name && asset.state === 'uploaded')) return null;
+    return [button, 'https://github.com/' + repo + '/releases/download/' + tag + '/' + name];
+  });
+  if (links.includes(null)) return;
+  for (const [button, href] of links) button.href = href;
+  document.querySelector('#release').textContent = tag + ' · Release notes and checksums ↗';
+}
+refreshDownloads().catch(() => {});
