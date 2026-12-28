@@ -1,5 +1,12 @@
 name: Desktop packages
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      mac_runner:
+        description: Mac builder for the universal DMG
+        type: choice
+        options: [macos-latest, macos-15-intel]
+        default: macos-latest
 permissions:
   contents: read
 jobs:
@@ -7,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest, macos-latest]
+        os: [windows-latest, ubuntu-latest, "${{ inputs.mac_runner }}"]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
@@ -23,9 +30,11 @@ jobs:
       - if: runner.os == 'macOS'
         run: |
           # cffi ships separate Intel and Apple Silicon wheels.
-          python -m pip install --no-deps --only-binary=:all: --platform macosx_10_15_x86_64 --target "$RUNNER_TEMP/intel" cffi==2.1.1
+          other=macosx_10_15_x86_64
+          if [ "$(uname -m)" = x86_64 ]; then other=macosx_11_0_arm64; fi
+          python -m pip install --no-deps --only-binary=:all: --platform "$other" --target "$RUNNER_TEMP/other" cffi==2.1.1
           native=$(python -c 'import _cffi_backend; print(_cffi_backend.__file__)')
-          lipo -create "$native" "$RUNNER_TEMP/intel"/_cffi_backend*.so -output "$RUNNER_TEMP/both.so"
+          lipo -create "$native" "$RUNNER_TEMP/other"/_cffi_backend*.so -output "$RUNNER_TEMP/both.so"
           cp "$RUNNER_TEMP/both.so" "$native"
           python packaging-desktop/freeze.py --universal
           dist/Goalbook.app/Contents/MacOS/Goalbook --smoke-test
