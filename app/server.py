@@ -31,7 +31,7 @@ except ImportError:  # Windows releases byte-range locks when the handle closes.
     import msvcrt
     fcntl = None
 
-VERSION = "2.12"  # keep in step with WANT in launch.sh
+VERSION = "2.13"  # keep in step with WANT in launch.sh
 APP = pathlib.Path(__file__).resolve().parent
 DEFAULT_DATA = pathlib.Path.home() / "Library/Application Support/Goal Tracker 2027/data"
 MAX_BYTES = 8_000_000

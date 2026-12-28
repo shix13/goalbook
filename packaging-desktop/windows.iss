@@ -1,13 +1,13 @@
 [Setup]
 AppName=Goalbook
-AppVersion=2.12
+AppVersion=2.13
 AppId=shix13.Goalbook
 DefaultDirName={localappdata}\Programs\Goalbook
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=..\dist
-OutputBaseFilename=Goalbook-2.12-Windows-x64-Setup
+OutputBaseFilename=Goalbook-2.13-Windows-x64-Setup
 SetupIconFile=..\build\icon.ico
 UninstallDisplayIcon={app}\Goalbook.exe
 WizardStyle=modern

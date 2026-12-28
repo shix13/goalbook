@@ -9,7 +9,7 @@ case "$archs" in
   x86_64) arch=Intel ;;
   *) exit 1 ;;
 esac
-dmg="dist/Goalbook-2.12-Mac-$arch.dmg"
+dmg="dist/Goalbook-2.13-Mac-$arch.dmg"
 stage="$(mktemp -d)"
 trap 'rm -rf "$stage"' EXIT
 ditto "$app" "$stage/Goalbook.app"

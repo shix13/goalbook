@@ -8,7 +8,7 @@ if [ "${1:-}" = "--stop" ] && [ -n "${2:-}" ]; then BASE="$2"; fi
 DATA="$(dirname "$BASE")/data"
 PORT=18727
 URL="http://127.0.0.1:$PORT"
-WANT="2.12"
+WANT="2.13"
 
 health() { /usr/bin/curl --noproxy '*' --silent --fail --max-time 1 "$URL/api/health" || true; }
 current() {

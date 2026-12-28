@@ -17,9 +17,16 @@ jobs:
         with:
           python-version: '3.12'
       - if: runner.os != 'Linux'
-        run: python -m pip install pyinstaller==6.22.3 Pillow==13.0.0
+        run: python -m pip install pyinstaller==6.22.3 Pillow==13.0.0 certifi cryptography==48.0.1 cffi==2.1.1
+      - if: runner.os != 'Linux'
+        run: python tests/test_updates.py
       - if: runner.os == 'macOS'
         run: |
+          # cffi ships separate Intel and Apple Silicon wheels.
+          python -m pip install --no-deps --only-binary=:all: --platform macosx_10_15_x86_64 --target "$RUNNER_TEMP/intel" cffi==2.1.1
+          native=$(python -c 'import _cffi_backend; print(_cffi_backend.__file__)')
+          lipo -create "$native" "$RUNNER_TEMP/intel"/_cffi_backend*.so -output "$RUNNER_TEMP/both.so"
+          cp "$RUNNER_TEMP/both.so" "$native"
           python packaging-desktop/freeze.py --universal
           dist/Goalbook.app/Contents/MacOS/Goalbook --smoke-test
           bash packaging-desktop/mac.sh
@@ -29,7 +36,7 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
           iscc packaging-desktop/windows.iss
           if ($LASTEXITCODE) { exit 1 }
-          $setup = Start-Process dist/Goalbook-2.12-Windows-x64-Setup.exe -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
+          $setup = Start-Process dist/Goalbook-2.13-Windows-x64-Setup.exe -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
           if ($setup.ExitCode) { exit 1 }
           $app = Start-Process "$env:LOCALAPPDATA\Programs\Goalbook\Goalbook.exe" -ArgumentList '--smoke-test' -Wait -PassThru
           if ($app.ExitCode) { exit 1 }
@@ -38,6 +45,7 @@ jobs:
           bash packaging-desktop/linux.sh
           sudo apt-get update -qq
           sudo apt-get install -y ./dist/*.deb xvfb xauth
+          /usr/bin/python3 tests/test_updates.py
           xvfb-run -a /usr/bin/python3 -B /usr/share/goalbook/bin/desktop.py --smoke-test
       - uses: actions/upload-artifact@v7.0.2
         with:
@@ -46,4 +54,28 @@ jobs:
             dist/*.exe
             dist/*.dmg
             dist/*.deb
+          if-no-files-found: error
+
+  sign:
+    needs: package
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: goalbook-signing
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: Goalbook-*
+          path: dist
+          merge-multiple: true
+      - run: sudo apt-get install -y python3-cryptography
+      - run: /usr/bin/python3 packaging-desktop/sign.py
+        env:
+          GOALBOOK_ED25519: ${{ secrets.GOALBOOK_ED25519 }}
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: Signed-release
+          path: dist/
           if-no-files-found: error

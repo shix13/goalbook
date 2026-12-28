@@ -42,7 +42,7 @@ if mac:
     app = Path("dist/Goalbook.app")
     info = app / "Contents/Info.plist"
     meta = plistlib.loads(info.read_bytes())
-    meta.update(CFBundleShortVersionString="2.12", CFBundleVersion="2.12",
+    meta.update(CFBundleShortVersionString="2.13", CFBundleVersion="2.13",
                 NSLocalNetworkUsageDescription="Optional phone access uses your local network.")
     info.write_bytes(plistlib.dumps(meta))
     subprocess.run(["codesign", "--force", "--sign", "-", str(app)], check=True)
