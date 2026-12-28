@@ -1,5 +1,6 @@
 """Assemble the public files only. Release assets stay off the source branch."""
 import hashlib
+from html import escape
 import json
 from pathlib import Path
 import shutil
@@ -26,10 +27,10 @@ for os, suffix in [('mac','-Mac-Universal.dmg'),('windows','-Windows-x64-Setup.e
     target = next((a for a in release['assets'] if a['name'].endswith(suffix) and a['state']=='uploaded'), None)
     anchor = f'data-os="{os}" href="'
     if target:
-        html = html.replace(anchor+'https://github.com/shix13/goalbook/releases/latest',anchor+target['url'])
+        html = html.replace(anchor+'https://github.com/shix13/goalbook/releases/latest',anchor+escape(target['url']))
     else:
         html = html.replace(anchor, f'data-os="{os}" title="Check GitHub for available builds" href="')
-html = html.replace('Release notes and checksums',release['tagName']+' · Release notes and checksums')
+html = html.replace('Release notes and checksums',escape(release['tagName'])+' · Release notes and checksums')
 (out / 'index.html').write_text(html)
 for name, digest in [('Goalbook-Launch.mp4','87f2b8126769e865964b66e5e3d76876c4b3819e16a0ee4673f3c5a24a694432'),
                      ('Goalbook-Launch.en.srt','0cd1b5029aef2ad5f02b1c92d47bcf967aa78259525d318c0b047dc344e135d6')]:

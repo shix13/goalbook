@@ -6,13 +6,13 @@ Turn annual goals into monthly actions and weekly habits. Goalbook runs on your 
 
 [Download the launch video (MP4, 1 min 7 sec)](https://github.com/shix13/goalbook/releases/download/v2.11.1/Goalbook-Launch.mp4) · [English captions (SRT)](https://github.com/shix13/goalbook/releases/download/v2.11.1/Goalbook-Launch.en.srt)
 
-## Download Goalbook 2.12
+## [Download Goalbook](https://shix13.github.io/goalbook/#download)
 
 | Computer | Download | Install |
 | --- | --- | --- |
-| Mac (Apple Silicon and Intel) | [Mac disk image](https://github.com/shix13/goalbook/releases/download/v2.12/Goalbook-2.12-Mac-Universal.dmg) | Open the DMG, drag **Goalbook** to **Applications**, then open it there. |
-| Windows 10 or 11 (x64) | [Windows setup](https://github.com/shix13/goalbook/releases/download/v2.12/Goalbook-2.12-Windows-x64-Setup.exe) | Run the installer and open **Goalbook** from Start. |
-| Ubuntu or Debian desktop | [Linux package](https://github.com/shix13/goalbook/releases/download/v2.12/Goalbook-2.12-Linux.deb) | Open the DEB in your software installer, install the required packages and find **Goalbook** in the app menu. |
+| Mac (Apple Silicon and Intel) | [Mac disk image](https://github.com/shix13/goalbook/releases/download/v2.13/Goalbook-2.13-Mac-Universal.dmg) | Open the DMG, drag **Goalbook** to **Applications**, then open it there. |
+| Windows 10 or 11 (x64) | [Windows setup](https://github.com/shix13/goalbook/releases/download/v2.13/Goalbook-2.13-Windows-x64-Setup.exe) | Run the installer and open **Goalbook** from Start. |
+| Ubuntu or Debian desktop | [Linux package](https://github.com/shix13/goalbook/releases/download/v2.13/Goalbook-2.13-Linux.deb) | Open the DEB in your software installer, install the required packages and find **Goalbook** in the app menu. |
 
 **Keep the Goalbook window open** while you use the browser. Choose **Open in browser** to reopen your plan. Wait for “All saved” before closing the window. Close any older Goalbook server before starting the new app.
 
@@ -27,6 +27,12 @@ These downloads use the standard local library. They leave the separate encrypte
 | Weekly habits and streaks | Annual goals and progress |
 | --- | --- |
 | [![Weekly planner with daily habits and a weekly review](docs/week.png)](docs/week.png) | [![Annual goals grouped by category](docs/goals.png)](docs/goals.png) |
+
+## Automatic updates
+
+Install 2.13 manually once if you have 2.12 or earlier. In the desktop window, enable **Install updates from GitHub when I quit**. The app checks GitHub on startup and once a day while open. It downloads newer stable installers, verifies the Goalbook signature and checksum, then installs on quit. Linux may ask for administrator approval. On Mac, keep Goalbook in a writable Applications folder. Reopen the app after installation. Uncheck the option to cancel a pending installation.
+
+Checking is off by default. Update requests go to GitHub without your plan, PIN or journals. The source launcher and encrypted vault use manual updates.
 
 ## Run from source
 
@@ -85,6 +91,12 @@ node tests/test_render.js
 ```
 
 On macOS, `python3 tests/test_vault.py` tests disposable encrypted images. Run `bash scripts/package-macos.sh --check` to build and verify a temporary installer image. For distribution, set `SIGN_IDENTITY` to a Developer ID Application identity and `NOTARY_PROFILE` to a local notarytool Keychain profile. Run the same script without `--check` to sign, notarize and staple the installer.
+
+### Publishing a desktop release
+
+1. Keep the version in `app/server.py`, `app/launch.sh`, the desktop package scripts and Windows workflow filename in sync. Run **Desktop packages** on main.
+2. Use the five files from **Signed-release** together. The signing job uses the main-only `goalbook-signing` environment. Retain the same signing key so installed apps can verify future releases.
+3. Attach the installers, `SHA256SUMS.txt` and `goalbook-update.txt` to a draft tagged `vX.Y` or `vX.Y.Z` at the tested commit. Publish as the latest stable release after verification. GitHub Pages refreshes the site on publication. If you add assets later, rerun **Goalbook website**.
 
 ## License
 
