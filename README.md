@@ -4,7 +4,7 @@
 
 Turn annual goals into monthly actions and weekly habits. Goalbook runs on your computer and opens in your browser. Each month has its own island that grows as you complete your plan.
 
-[Download the launch video (MP4, 1 min 7 sec)](https://github.com/shix13/goalbook/releases/download/v2.11.1/Goalbook-Launch.mp4) · [English captions (SRT)](https://github.com/shix13/goalbook/releases/download/v2.11.1/Goalbook-Launch.en.srt)
+[Download the Island video (MP4, 54 sec)](https://github.com/shix13/goalbook/releases/download/v2.13/Goalbook-Island.mp4) · [English captions (SRT)](https://github.com/shix13/goalbook/releases/download/v2.13/Goalbook-Island.en.srt)
 
 ## [Download Goalbook](https://shix13.github.io/goalbook/#download)
 

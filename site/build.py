@@ -32,9 +32,9 @@ for os, suffix in [('mac','-Mac-Universal.dmg'),('windows','-Windows-x64-Setup.e
         html = html.replace(anchor, f'data-os="{os}" title="Check GitHub for available builds" href="')
 html = html.replace('Release notes and checksums',escape(release['tagName'])+' · Release notes and checksums')
 (out / 'index.html').write_text(html)
-for name, digest in [('Goalbook-Launch.mp4','87f2b8126769e865964b66e5e3d76876c4b3819e16a0ee4673f3c5a24a694432'),
-                     ('Goalbook-Launch.en.srt','0cd1b5029aef2ad5f02b1c92d47bcf967aa78259525d318c0b047dc344e135d6')]:
-    data = subprocess.check_output(['gh','release','download','v2.11.1','-p',name,'-O','-'])
+for name, digest in [('Goalbook-Island.mp4','81d472287409c2dc8ef4258fdd9b1257b84b7b1da2043e0fcf823d084d910eb3'),
+                     ('Goalbook-Island.en.srt','9cdb76ee5bb6a499043105c9721b9cf8f1bae53099588f3f9b34c71237d9c906')]:
+    data = subprocess.check_output(['gh','release','download','v2.13','-p',name,'-O','-'])
     if hashlib.sha256(data).hexdigest() != digest:
         sys.exit('Unexpected video or caption file')
     if name.endswith('.mp4'):
