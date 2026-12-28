@@ -48,9 +48,10 @@ def api(path, body=None, key=None):
 
 
 def start(version):
-    proc = subprocess.Popen(command)
+    print("Starting", command, "for", version)
+    proc = subprocess.Popen(command, env=dict(os.environ, PYTHONFAULTHANDLER="1", BROWSER="/bin/true"))
     def ready():
-        assert proc.poll() is None, "App exited before becoming ready"
+        assert proc.poll() is None, f"App exited with status {proc.returncode} before becoming ready"
         try:
             actual = api("health")["version"]
         except OSError:
