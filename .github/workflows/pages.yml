@@ -1,0 +1,33 @@
+name: Goalbook website
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', 'docs/*.png', 'app/icon.png', 'app/art.js', '.github/workflows/pages.yml']
+  release:
+    types: [published, edited, released, deleted]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: main
+      - run: python3 site/build.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-pages-artifact@v5.0.1
+        with:
+          path: _site
+      - id: publish
+        uses: actions/deploy-pages@v5.0.1

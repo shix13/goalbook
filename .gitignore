@@ -29,3 +29,5 @@ Goalbook recovery code*.txt
 /build/
 /dist/
 /Goalbook.spec
+
+/_site/
