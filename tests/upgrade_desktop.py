@@ -70,8 +70,11 @@ def close(proc, version):
         handle = user.FindWindowW(None, title)
         assert handle and user.PostMessageW(ctypes.c_void_p(handle), 0x0010, 0, 0)  # WM_CLOSE
     else:
-        subprocess.run(["xdotool", "search", "--name", "^" + title + "$", "windowactivate",
-                        "--sync", "key", "alt+F4"], check=True, timeout=15)
+        # Send a close request to this window only, without global keystrokes.
+        wait_for("launcher window " + title, lambda: any(
+            line.endswith(" " + title) for line in
+            subprocess.check_output(["wmctrl", "-l"], text=True).splitlines()), 15)
+        subprocess.run(["wmctrl", "-F", "-c", title], check=True, timeout=15)
     assert proc.wait(timeout=60) == 0
 
 
