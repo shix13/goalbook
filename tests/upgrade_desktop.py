@@ -70,11 +70,18 @@ def close(proc, version):
         handle = user.FindWindowW(None, title)
         assert handle and user.PostMessageW(ctypes.c_void_p(handle), 0x0010, 0, 0)  # WM_CLOSE
     else:
-        # Send a close request to this window only, without global keystrokes.
-        wait_for("launcher window " + title, lambda: any(
-            line.endswith(" " + title) for line in
-            subprocess.check_output(["wmctrl", "-l"], text=True).splitlines()), 15)
-        subprocess.run(["wmctrl", "-F", "-c", title], check=True, timeout=15)
+        from Xlib import X, display, protocol
+        screen = display.Display()
+        def launcher():
+            return next((w for w in screen.screen().root.query_tree().children
+                         if w.get_wm_name() == title), None)
+        wait_for("launcher window " + title, launcher, 15)
+        window = launcher()
+        window.send_event(protocol.event.ClientMessage(
+            window=window, client_type=screen.intern_atom("WM_PROTOCOLS"),
+            data=(32, [screen.intern_atom("WM_DELETE_WINDOW"), X.CurrentTime, 0, 0, 0])))
+        screen.sync()
+        screen.close()
     assert proc.wait(timeout=60) == 0
 
 
