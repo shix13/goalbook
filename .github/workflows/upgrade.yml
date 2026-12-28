@@ -10,8 +10,6 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-latest]
     timeout-minutes: 10
-    env:
-      RUNNER_ENVIRONMENT: ${{ runner.environment }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -22,7 +20,10 @@ jobs:
           python-version: '3.12'
       - name: Build a disposable older client from the current updater
         shell: bash
+        env:
+          HOST_TYPE: ${{ runner.environment }}
         run: |
+          echo "RUNNER_ENVIRONMENT=$HOST_TYPE" >> "$GITHUB_ENV"
           sed -i -E 's/^VERSION = "[0-9.]+"/VERSION = "0.0.1"/' app/server.py
           sed -i -E 's/(AppVersion=|Version: |Goalbook-)[0-9.]+/\10.0.1/g' packaging-desktop/windows.iss packaging-desktop/linux.sh
       - if: runner.os == 'Windows'
