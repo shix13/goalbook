@@ -1,0 +1,43 @@
+name: Desktop upgrade test
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  upgrade:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    timeout-minutes: 10
+    env:
+      RUNNER_ENVIRONMENT: ${{ runner.environment }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - if: runner.os == 'Windows'
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Build a disposable older client from the current updater
+        shell: bash
+        run: |
+          sed -i -E 's/^VERSION = "[0-9.]+"/VERSION = "0.0.1"/' app/server.py
+          sed -i -E 's/(AppVersion=|Version: |Goalbook-)[0-9.]+/\10.0.1/g' packaging-desktop/windows.iss packaging-desktop/linux.sh
+      - if: runner.os == 'Windows'
+        run: |
+          python -m pip install pyinstaller==6.22.3 Pillow==13.0.0 certifi cryptography==48.0.1
+          python packaging-desktop/freeze.py
+          if ($LASTEXITCODE) { exit 1 }
+          iscc packaging-desktop/windows.iss
+          if ($LASTEXITCODE) { exit 1 }
+          $setup = Start-Process dist/Goalbook-0.0.1-Windows-x64-Setup.exe -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
+          if ($setup.ExitCode) { exit 1 }
+          python -u tests/upgrade_desktop.py
+      - if: runner.os == 'Linux'
+        run: |
+          bash packaging-desktop/linux.sh
+          sudo apt-get update -qq
+          sudo apt-get install -y ./dist/*.deb xvfb xauth openbox xdotool
+          sudo -H --preserve-env=GITHUB_ACTIONS,RUNNER_ENVIRONMENT xvfb-run -a bash -c 'openbox >/dev/null 2>&1 & exec /usr/bin/python3 -u tests/upgrade_desktop.py'
