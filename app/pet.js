@@ -8,10 +8,10 @@
 (root => {
   const C = root.Core, esc = C.esc;
   const KINDS = {
-    dog: {label: "Dog", food: "🦴", foodName: "a treat", names: ["Biscuit", "Max", "Luna", "Mochi"], speed: 58},
-    cat: {label: "Cat", food: "🐟", foodName: "some fish", names: ["Miso", "Nala", "Oliver", "Pepper"], speed: 46},
-    bird: {label: "Bird", food: "🌻", foodName: "some seeds", names: ["Kiwi", "Sunny", "Pip", "Mango"], speed: 40},
-    lizard: {label: "Lizard", food: "🦗", foodName: "a cricket", names: ["Ziggy", "Rex", "Basil", "Spike"], speed: 30}
+    dog: {label: "Dog", food: "🦴", foodName: "a treat", names: ["Biscuit", "Max", "Luna", "Mochi"], speed: 40},
+    cat: {label: "Cat", food: "🐟", foodName: "some fish", names: ["Miso", "Nala", "Oliver", "Pepper"], speed: 34},
+    bird: {label: "Bird", food: "🌻", foodName: "some seeds", names: ["Kiwi", "Sunny", "Pip", "Mango"], speed: 32},
+    lizard: {label: "Lizard", food: "🦗", foodName: "a cricket", names: ["Ziggy", "Rex", "Basil", "Spike"], speed: 22}
   };
   const today = () => C.isoDate();
   const addDays = (key, n) => { const [y, m, d] = key.split("-").map(Number); return C.isoDate(new Date(y, m - 1, d + n, 12)); };
@@ -21,7 +21,8 @@
   };
 
   /* ---------- Local portraits rendered from the playroom models ---------- */
-  const art = (kind, cls = "") => `<span class="pet-art pet-${kind} ${cls}" aria-hidden="true"><span class="pet-shadow"></span><img src="/pets/${kind}.webp" alt="" draggable="false"></span>`;
+  const portrait = kind => `pets/${kind}.webp?v=3d1`;
+  const art = (kind, cls = "") => `<span class="pet-art pet-${kind} ${cls}" aria-hidden="true"><span class="pet-shadow"></span><img src="${portrait(kind)}" alt="" draggable="false"></span>`;
 
   /* ---------- What it knows about the day ---------- */
   const pet = state => state.pet?.kind ? state.pet : null;
@@ -102,8 +103,9 @@
 
   /* ---------- The one on the screen ---------- */
   let layer = null, el = null, state = null, raf = 0, last = 0, kindShown = null;
-  const walk = {x: 120, dir: 1, mode: "idle", until: 0, target: 300};
-  const reduced = () => root.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const walk = {x: 120, y: 0, distance: 0, dir: 1, mode: "idle", until: 0, target: 300};
+  const motion = root.matchMedia?.("(prefers-reduced-motion: reduce)");
+  const reduced = () => motion?.matches;
   const night = () => { const h = new Date().getHours(); return h >= 22 || h < 6; };
   /* Stays in the main area, so it never covers the sidebar's buttons. */
   function bounds() {
@@ -125,19 +127,23 @@
     walk.mode = mode;
     walk.until = performance.now() + seconds * 1000;
     if (mode === "walk") {
-      const b = bounds(), far = 80 + Math.random() * Math.min(520, b.max - b.min);
-      walk.target = Math.max(b.min, Math.min(b.max, walk.x + (Math.random() < .5 ? -far : far)));
-      walk.dir = walk.target >= walk.x ? 1 : -1;
+      const {min, max} = bounds();
+      walk.dir = walk.x < min + 70 ? 1 : walk.x > max - 70 ? -1 : Math.random() < .5 ? -1 : 1;
+      walk.start = walk.x;
+      walk.target = Math.max(min, Math.min(max, walk.x + walk.dir * (130 + Math.random() * 510)));
+      walk.startY = walk.y;
+      walk.endY = Math.random() * Math.min(110, innerHeight * .13, Math.abs(walk.target - walk.x) * .36);
     }
     paint();
   }
   function next() {
     const m = mood(state)?.key;
     if (reduced()) return setMode("idle", 30);
-    if (night() || (m === "hungry" && Math.random() < .5)) return setMode("sleep", 12 + Math.random() * 20);
+    if ((night() && walk.mode !== "sleep") || (m === "hungry" && Math.random() < .5)) return setMode("sleep", 12 + Math.random() * 20);
     const roll = Math.random();
-    if (roll < .55) return setMode("walk", 30);
-    if (roll < .9) return setMode("idle", 2 + Math.random() * 5);
+    if (walk.mode === "walk") return setMode("idle", 1 + Math.random() * 2);
+    if (roll < .8) return setMode("walk", 30);
+    if (roll < .97) return setMode("idle", 2 + Math.random() * 5);
     return setMode("sleep", 8 + Math.random() * 10);
   }
   function paint() {
@@ -145,6 +151,8 @@
     const p = pet(state), m = mood(state), r = ready(state), s = stage(state);
     el.className = `pet pet-kind-${p.kind} mode-${walk.mode} mood-${m.key}`;
     el.style.setProperty("--pet-scale", s.scale);
+    walk.scale = s.scale;
+    walk.speed = KINDS[p.kind].speed * (m.key === "hungry" ? .65 : m.key === "full" ? 1.15 : 1);
     el.querySelector(".pet-flip").classList.toggle("left", walk.dir < 0);
     const bubble = el.querySelector(".pet-bubble");
     bubble.textContent = walk.mode === "eat" ? "" : r ? KINDS[p.kind].food : m.key === "full" ? "♥" : m.key === "hungry" || m.key === "peckish" ? KINDS[p.kind].food + "?" : "";
@@ -154,20 +162,33 @@
   function frame(now) {
     raf = 0;
     if (!el?.isConnected || !state || !pet(state) || !pref.get()) return;
-    if (document.getElementById("toy-room")) {
+    const dt = Math.min(.1, (now - (last || now)) / 1000);
+    last = now;
+    if (layer.hidden) return;
+    if (reduced()) {
+      if (walk.mode === "walk") setMode("idle", 0);
+      return;
+    }
+    if (document.getElementById("toy-room") || el.matches(":focus-visible, :hover")) {
       raf = requestAnimationFrame(frame);
       return;
     }
-    const dt = Math.min(.1, (now - (last || now)) / 1000);
-    last = now;
     if (walk.mode === "walk") {
-      const m = mood(state)?.key, speed = KINDS[pet(state).kind].speed * (m === "hungry" ? .55 : m === "full" ? 1.15 : 1);
-      walk.x += walk.dir * speed * dt;
-      if ((walk.dir > 0 && walk.x >= walk.target) || (walk.dir < 0 && walk.x <= walk.target)) { walk.x = walk.target; next(); }
+      const step = Math.min(Math.abs(walk.target - walk.x), walk.speed * dt);
+      walk.x += walk.dir * step;
+      walk.distance += step;
+      const progress = Math.min(1, Math.abs(walk.x - walk.start) / Math.max(1, Math.abs(walk.target - walk.start)));
+      walk.y = walk.startY + (walk.endY - walk.startY) * (.5 - .5 * Math.cos(Math.PI * progress));
+      // Advance the 16 rendered poses by ground distance so slower pets plant their feet.
+      const stride = (el.offsetWidth || 96) * walk.scale * (kindShown === "lizard" ? .16 : .26);
+      const pose = Math.floor(walk.distance * 16 / stride) % 16;
+      if (pose !== walk.pose) {
+        walk.sheet.style.backgroundPositionX = pose * 100 / 15 + "%";
+        walk.pose = pose;
+      }
+      if (Math.abs(walk.target - walk.x) < .01) next();
     } else if (now >= walk.until) next();
-    const b = bounds();
-    walk.x = Math.max(b.min, Math.min(b.max, walk.x));
-    el.style.transform = `translateX(${walk.x}px)`;
+    el.style.transform = `translate(${walk.x}px,${-walk.y}px)`;
     raf = requestAnimationFrame(frame);
   }
 
@@ -184,14 +205,32 @@
     if (kindShown !== s.pet.kind) {
       el.querySelector(".pet-flip").innerHTML = art(s.pet.kind);
       kindShown = s.pet.kind;
+      walk.sheet = document.createElement("span");
+      walk.sheet.className = "pet-stride";
+      walk.sheet.style.backgroundImage = `url("pets/${kindShown}-walk.webp")`;
+      el.querySelector(".pet-art").append(walk.sheet);
+      walk.pose = -1;
+      walk.y = 0;
       const b = bounds();
       walk.x = b.min + (b.max - b.min) * .3;
       // A new friend says hello by running around, even at night.
       if (reduced()) setMode("idle", 30); else setMode("walk", 30);
     }
+    const b = bounds();
+    walk.x = Math.max(b.min, Math.min(b.max, walk.x));
+    el.style.transform = `translate(${walk.x}px,${-walk.y}px)`;
     paint();
     if (!raf) { last = 0; raf = requestAnimationFrame(frame); }
   }
+  root.addEventListener?.("resize", () => {
+    if (layer && !layer.hidden) {
+      sync(state);
+      if (walk.mode === "walk") setMode("walk", 30);
+    }
+  });
+  motion?.addEventListener?.("change", () => {
+    if (layer && !layer.hidden) { setMode(reduced() ? "idle" : "walk", 30); sync(state); }
+  });
   /* Before anyone is adopted: a small button at the bottom of every page, so nobody has to find the card. */
   function invite(show) {
     let button = document.getElementById("pet-invite");
@@ -218,5 +257,5 @@
   function cheer() { setMode("happy", 1.2); }
   const spot = () => el?.getBoundingClientRect();
 
-  root.Pet = {KINDS, art, health, card, adopt, tasks, earned, fed, ready, meals, fullDays, fullRun, mood, stage, sync, eat, cheer, spot, pref, today};
+  root.Pet = {KINDS, portrait, art, health, card, adopt, tasks, earned, fed, ready, meals, fullDays, fullRun, mood, stage, sync, eat, cheer, spot, pref, today};
 })(globalThis);

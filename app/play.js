@@ -388,7 +388,7 @@ export function open(kind, getState, feedPet) {
     <p class="toy-help">Drag to turn · Pinch to zoom · Tap to pet</p>
     <div class="toy-actions"><button>Pet</button><button>High five</button><button>Spin</button><button>Play ball</button></div>
     <div class="toy-tabs">${Object.keys(names)
-      .map(k => `<button data-kind="${k}"><img alt="" src="pets/${k}.webp">${types[k]}</button>`)
+      .map(k => `<button data-kind="${k}"><img alt="" src="${Pet.portrait(k)}">${types[k]}</button>`)
       .join("")}</div>`;
   document.body.append(room);
   const q = s => room.querySelector(s),
@@ -501,6 +501,9 @@ export function open(kind, getState, feedPet) {
       adopted = s?.pet?.kind === selected;
     q("#toy-name").textContent = (adopted && s.pet.name) || names[selected];
     care.hidden = !adopted;
+    q(".toy-help").textContent = adopted ? "Drag to turn · Pinch to zoom · Tap to pet"
+      : s?.pet?.kind ? `Preview only · ${s.pet.name} is still your saved companion.`
+      : "Preview only · Close and adopt a companion to save it and start feeding.";
     if (!adopted) return;
     care.firstElementChild.innerHTML = Pet.health(s);
     feed.disabled = !Pet.ready(s);
