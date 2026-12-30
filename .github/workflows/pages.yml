@@ -2,7 +2,7 @@ name: Goalbook website
 on:
   push:
     branches: [main]
-    paths: ['site/**', 'docs/*.png', 'app/icon.png', 'app/art.js', '.github/workflows/pages.yml']
+    paths: ['site/**', 'docs/*.png', 'app/**', '.github/workflows/pages.yml']
   release:
     types: [published, edited, deleted]
   workflow_dispatch:
@@ -27,6 +27,7 @@ jobs:
       - run: python3 site/build.py
         env:
           GH_TOKEN: ${{ github.token }}
+          GOALBOOK_FIREBASE: ${{ vars.GOALBOOK_FIREBASE }}
       - id: bundle
         uses: actions/upload-pages-artifact@v5.0.1
         with:

@@ -7,7 +7,7 @@
 
   function card(state, info, {compact = false} = {}) {
     const year = C.yearOf(state), next = year + 1;
-    if (next > 2099) return "";
+    if (root.Online || next > 2099) return "";
     const started = info.years.includes(next), open = isOpen(year);
     if (compact && (started || !open)) return "";
     const text = started ? `${next} is ready, with its own goals, journal and money.`

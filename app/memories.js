@@ -13,6 +13,7 @@
   const mediaUrl = path => (root.Pin ? root.Pin.url(path) : path);
 
   function gallery(state, month) {
+    if (root.Online) return "";
     const name = MONTHS[Number(month) - 1];
     return `<div class="gallery">${photosOf(state, month).map((photo, i) =>
       `<button class="photo" data-photo="${photo.id}" data-photo-month="${month}" data-k="photo-${month}-${photo.id}" aria-label="Open ${esc(photo.caption || `photo ${i + 1} from ${name}`)}"><img src="${esc(mediaUrl(`/photos/${photo.id}.jpg`))}" alt="" loading="lazy"></button>`).join("")}` +

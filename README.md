@@ -6,6 +6,10 @@ Turn annual goals into monthly actions and weekly habits. Goalbook runs on your 
 
 [Download the Island video (MP4, 54 sec)](https://github.com/shix13/goalbook/releases/download/v2.13/Goalbook-Island.mp4) · [English captions (SRT)](https://github.com/shix13/goalbook/releases/download/v2.13/Goalbook-Island.en.srt)
 
+## [Use Goalbook online](https://shix13.github.io/goalbook/app/)
+
+The 2027 web planner works without installing anything. Browser-only plans stay in that browser profile and are lost if you clear site data. Anyone using the profile can open them. Desktop files, media, PINs, backups and year rollover stay separate. [Firebase setup for maintainers](docs/online.md).
+
 ## [Download Goalbook](https://shix13.github.io/goalbook/#download)
 
 | Computer | Download | Install |

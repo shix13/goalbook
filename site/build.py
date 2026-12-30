@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 
+subprocess.run([sys.executable, "site/online.py"], check=True)
 out = Path('_site')
 out.mkdir(exist_ok=True)
 for name in ['site/index.html','site/site.js','site/style.css','site/cover.jpg','app/icon.png',

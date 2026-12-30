@@ -1,5 +1,6 @@
 "use strict";
 (() => {
+  const online = window.Online;
   const C = Core, V = Views;
   const R = Rewards;
   Object.assign(V, {dates: Calendar.page, review: Memories.review, achievements: R.page, week: Week.page});
@@ -59,6 +60,13 @@
     offline: "Goalbook can't reach its helper on this computer right now, for example while it restarts. Your edits are kept in this browser and save by themselves as soon as it's back. Keep this tab open.",
     invalid: "An amount couldn't be read. Fix the highlighted field (like 85000, 85,000 or 85k) and it saves.",
     rejected: "The last change couldn't be saved."};
+  if (online) {
+    STATUS.saved = online.cloud ? "Saved to cloud" : "Saved in browser";
+    STATUS.offline = "Unsaved · keep tab open";
+    STATUS_HELP.saved = "Saved in " + online.label + ".";
+    STATUS_HELP.saving = "Saving your changes. Keep this tab open.";
+    STATUS_HELP.offline = "Keep this tab open until your changes are saved.";
+  }
   function setStatus(kind, message) {
     if (locked) return; // the page these update has been cleared
     const el = $("save-status");
@@ -70,8 +78,8 @@
   }
 
   const store = new GoalStore({
-    fetcher: (...args) => (window.Pin ? Pin.fetch(...args) : fetch(...args)),
-    storage: (() => { try { return localStorage; } catch { return null; } })(),
+    fetcher: online?.fetch || ((...args) => (window.Pin ? Pin.fetch(...args) : fetch(...args))),
+    storage: online ? null : (() => { try { return localStorage; } catch { return null; } })(),
     onStatus: setStatus,
     onChange: () => render(),
     // This tab still runs the old page after an update, and nothing else would say so.
@@ -201,7 +209,7 @@
     return position >= before.length - tail ? position + after.length - before.length : after.length - tail;
   }
   const asked = new URLSearchParams(location.search).get("year");
-  if (/^[0-9]{4}$/.test(asked || "")) store.year = Number(asked);
+  if (!online && /^[0-9]{4}$/.test(asked || "")) store.year = Number(asked);
   const calendar = () => C.calendar(new Date(), C.yearOf(store.state));
   const find = id => store.state.goals.find(g => g.id === id);
   const context = () => ({state: store.state, view, period, filter, cal: calendar(), years: {years: store.years}, narrow: phone.matches, time: scene || Art.timeOfDay()});
@@ -1381,7 +1389,7 @@
   addEventListener("beforeunload", event => {
     store.keepDraft();
     if (!locked && store.device !== "phone" &&
-        (document.querySelector('[data-money][aria-invalid="true"]') || (["offline", "rejected"].includes($("save-status").dataset.kind) && store.dirty))) {
+        ((online && store.unsettled) || document.querySelector('[data-money][aria-invalid="true"]') || (["offline", "rejected"].includes($("save-status").dataset.kind) && store.dirty))) {
       event.preventDefault();
       event.returnValue = "";
     }
@@ -1390,7 +1398,7 @@
   addEventListener("focus", () => store.refresh());
   systemDark.addEventListener?.("change", applyTheme);
   phone.addEventListener?.("change", () => { setMenu(false); render(); });
-  setInterval(() => { if (!document.hidden) store.refresh(); }, 15000);
+  if (!online) setInterval(() => { if (!document.hidden) store.refresh(); }, 15000);
   setInterval(() => {
     if (locked || (today === C.isoDate() && hour === new Date().getHours())) return;
     today = C.isoDate();
@@ -1418,7 +1426,7 @@
     $("welcome-name").value = s.name || "";
     $("welcome-plan").hidden = !fresh;
     $("welcome-title").textContent = fresh ? "Welcome to Goalbook" : "Make Goalbook yours";
-    $("welcome-lead").textContent = fresh ? "A private place for your goals this year. Everything stays on this computer."
+    $("welcome-lead").textContent = fresh ? (online ? "Your plan saves in " + online.label + "." : "A private place for your goals this year. Everything stays on this computer.")
       : "Goalbook can now greet you by name and show money in your currency. Your plan stays exactly as it is.";
     $("welcome-note").textContent = asked ? "Amounts already typed keep their value. Only how they are shown changes." : "You can change these later on the Money page.";
     $("welcome-go").textContent = fresh ? "Start my year" : "Save";
@@ -1488,19 +1496,32 @@
           }});
       }
       // A server from before 2.7 can't lock, and says so.
-      $("pin-notice").hidden = !!window.Pin?.on;
+      $("pin-notice").hidden = !!online || !!window.Pin?.on;
       const loaded = await store.load();
       document.documentElement.dataset.device = store.device;
       // These files can be newer than a server that was started before an update.
-      if (store.version && window.Videos) Videos.start(tools);
+      if (online) {
+        online.refresh = () => store.refresh();
+        $("backup-button").hidden = $("phone-button").hidden = true;
+        const exit = $("lock-button");
+        exit.hidden = false;
+        exit.title = exit.querySelector("span").textContent = online.cloud ? "Sign out" : "Exit";
+        exit.onclick = () => {
+          if (store.unsettled || document.querySelector('[data-money][aria-invalid="true"]')) return toast("Wait for your changes to save before leaving.");
+          online.leave();
+        };
+        addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
+      } else if (store.version && window.Videos) Videos.start(tools);
       else {
         window.Videos = undefined;
         document.documentElement.classList.add("outdated");
         $("update-notice").hidden = false;
       }
       // These tools exist on the laptop only.
-      if (store.device === "laptop") PhoneAccess.start(tools);
-      else guardPhone();
+      if (!online) {
+        if (store.device === "laptop") PhoneAccess.start(tools);
+        else guardPhone();
+      }
       route();
       welcome();
       if (loaded.recovered) {
@@ -1513,7 +1534,7 @@
       if (error.status === 401) { lockPhone(); return; }
       if (error.status === 503) { showProblem(error.data); return; }
       console.error(error);
-      $("main").innerHTML = '<p class="notice">Your saved data could not be loaded. Open Goalbook again from your Desktop, then reload this page.</p>';
+      $("main").innerHTML = online ? '<p class="notice">Unable to load your plan. Reload to try again.</p>' : '<p class="notice">Your saved data could not be loaded. Open Goalbook again from your Desktop, then reload this page.</p>';
       setStatus("offline", error.message);
     }
   }

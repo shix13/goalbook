@@ -19,6 +19,8 @@ nav a:hover,footer a:hover,.watch:hover,.textlink:hover{color:var(--green);text-
 h1,h2{font-family:Display,sans-serif;letter-spacing:-.06em;line-height:1.01;font-weight:800;text-wrap:balance}
 h1{font-size:clamp(58px,6.65vw,108px)}
 .intro p{margin:24px auto 29px;font-size:clamp(19px,1.5vw,23px);max-width:560px;line-height:1.42;letter-spacing:-.025em}
+.actions{flex-wrap:wrap}.actions .watch{justify-content:center}
+@media(max-width:590px){.actions .watch{width:100%}}
 .actions,.tabs{justify-content:center;gap:27px}
 .button,.watch{gap:10px;font-weight:750;letter-spacing:-.02em}
 .button{padding:16px 26px;border-radius:36px;background:var(--ink);color:white;box-shadow:0 4px 0 #072c3224}
