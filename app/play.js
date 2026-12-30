@@ -1,7 +1,5 @@
 /* Goalbook's toy companions. The same models drive the portraits and the playroom. */
 import * as THREE from "./pets/three.module.min.js";
-const names = { dog: "Biscuit", cat: "Miso", bird: "Kiwi", lizard: "Ziggy" };
-const types = { dog: "Puppy", cat: "Kitten", bird: "Parrot", lizard: "Gecko" };
 const pi = Math.PI,
   sin = Math.sin,
   cos = Math.cos;
@@ -61,19 +59,6 @@ function vinyl(color, map = null, gloss = 0, batch = false) {
 function model(kind) {
   const T = THREE,
     toy = new T.Group();
-  const dog = kind === "dog",
-    cat = kind === "cat",
-    bird = kind === "bird",
-    liz = kind === "lizard";
-  const fur = dog ? 0xffaf45 : cat ? 0x899aca : bird ? 0x28c1a6 : 0xa2d543;
-  const dark = dog ? 0xd97022 : cat ? 0x415386 : bird ? 0x148881 : 0x6cac38;
-  const belly = bird ? 0xffce32 : liz ? 0xffed9a : cream;
-  function group(p, x, y, z) {
-    const o = new T.Group();
-    p.add(o);
-    o.position.set(x, y, z);
-    return o;
-  }
   const colors = new Map(),
     spheres = new Map();
   function mesh(p, g, color, x, y, z) {
@@ -93,234 +78,114 @@ function model(kind) {
     return o;
   }
   function stroke(p, c, points, r) {
-    const curve = new T.CatmullRomCurve3(points.map(v => new T.Vector3(...v)));
+    const curve = new T.CatmullRomCurve3(points.map((v) => new T.Vector3(...v)));
     return mesh(p, new T.TubeGeometry(curve, r < 0.03 ? 6 : 28, r, r < 0.03 ? 6 : 12), c, 0, 0, 0);
   }
-  const body = group(toy, 0, 0, 0),
-    tail = group(body, 0, 0.46, -0.28);
-  if (bird) {
-    for (const i of [-1, 0, 1]) oval(tail, dark, i * 0.15, 0.06, -0.45, 0.14, 0.1, 0.54).rotation.y = -i * 0.25;
+  const body = toy;
+  const side = [-1, 1],
+    caramel = 0xc77742,
+    cocoa = 0x663628,
+    gold = 0xffc226;
+  function smile(y, z, spacing, nose = false, depth = 0) {
+    for (const i of side) {
+      const x = i * spacing;
+      oval(body, ink, x, y, z, 0.084, 0.117, 0.067);
+      oval(body, 0xffffff, x - 0.023, y + 0.042, z + 0.055, 0.024, 0.026, 0.016);
+      oval(body, 0xff887d, x * 1.36, y - 0.15, z - 0.075 + depth, 0.115, 0.061, 0.051);
+    }
+    z += depth;
+    if (nose) {
+      oval(body, cream, 0, y - 0.16, z + 0.052, 0.31, 0.226, 0.13);
+      oval(body, ink, 0, y - 0.092, z + 0.182, 0.109, 0.07, 0.048);
+      z += 0.18;
+    }
+    stroke(
+      body,
+      ink,
+      [
+        [-0.108, y - 0.147, z + 0.028],
+        [0, y - 0.211, z + 0.046],
+        [0.108, y - 0.147, z + 0.028]
+      ],
+      0.021
+    );
+  }
+  // Legacy save keys keep the original four slots readable by older clients.
+  if (kind === "dog") {
+    for (let j = 0; j < 12; j++) {
+      const a = (j * pi) / 6;
+      oval(body, j % 2 ? 0xff912c : 0xffb125, -0.946 * sin(a), 1.25 + 0.946 * cos(a), 0, 0.19, 0.304, 0.176, a);
+    }
+    oval(body, 0xffd43b, 0, 1.25, 0, 0.95, 0.95, 0.649);
+    smile(1.29, 0.613, 0.322);
+  } else if (kind === "cat") {
+    oval(body, caramel, 0, 0.686, 0, 0.652, 0.69, 0.53);
+    oval(body, 0xffd597, 0, 0.615, 0.342, 0.446, 0.481, 0.208);
+    for (const i of side) {
+      oval(body, caramel, i * 0.677, 2.083, -0.056, 0.357, 0.357, 0.202);
+      oval(body, 0xffb694, i * 0.677, 2.083, 0.064, 0.23, 0.23, 0.121);
+      oval(body, caramel, i * 0.591, 0.735, 0.09, 0.212, 0.419, 0.244, i * 0.47);
+      oval(body, caramel, i * 0.463, 0.309, 0.39, 0.331, 0.312, 0.315);
+      oval(body, 0xffd597, i * 0.463, 0.309, 0.63, 0.215, 0.206, 0.098);
+      oval(body, teal, i * 0.18, 0.962, 0.571, 0.207, 0.145, 0.094, i * 0.22);
+    }
+    oval(body, gold, 0, 0.962, 0.65, 0.103, 0.103, 0.08);
+    oval(body, caramel, 0, 1.637, 0, 0.884, 0.702, 0.674);
+    smile(1.646, 0.63, 0.319, true);
+  } else if (kind === "bird") {
+    oval(body, 0xe58b3b, 0, 0.71, 0, 1.061, 0.73, 0.984);
+    oval(body, 0xffb254, 0, 1.056, 0, 1.121, 0.72, 1.023);
+    const coil = [],
+      glaze = [];
+    for (let j = 0; j <= 88; j++) {
+      const a = j * 0.177,
+        r = 0.039 + 0.00955 * j;
+      const x = r * cos(a),
+        z = r * sin(a),
+        y = 1.847 - 0.384 * r * r - 0.36 * z;
+      coil.push(new T.Vector3(x, y, z));
+      glaze.push(new T.Vector3(x, y + 0.171, z));
+    }
+    for (const [points, radius, color] of [
+      [coil, 0.19, 0xa44820],
+      [glaze, 0.134, cream]
+    ]) {
+      mesh(body, new T.TubeGeometry(new T.CatmullRomCurve3(points), 112, radius, 12), color, 0, 0, 0);
+      for (const p of [points[0], points.at(-1)]) oval(body, color, p.x, p.y, p.z, radius, radius, radius);
+    }
+    for (const i of side) oval(body, cream, i * 0.733, 1.393, 0.601, 0.105, 0.254, 0.117);
+    smile(0.902, 0.963, 0.351);
   } else {
-    const path = liz
-      ? [
-          [0, 0, 0],
-          [-0.66, -0.16, -0.22],
-          [-1.1, 0.04, -0.12],
-          [-1.15, 0.54, 0.02],
-          [-0.86, 0.68, 0.07],
-          [-0.76, 0.45, 0.12],
-          [-0.9, 0.34, 0.17]
-        ]
-      : [
-          [0, 0, 0],
-          [-0.53, -0.13, -0.2],
-          [-0.88, 0.03, -0.16],
-          [-1, 0.35, 0],
-          [-0.88, 0.58, 0.14]
-        ];
-    const r = liz ? 0.117 : 0.16;
-    stroke(tail, fur, path, r);
-    oval(tail, dog ? cream : fur, ...path.at(-1), r * 1.04, r * 1.04, r * 1.04);
-    // Paint stripes around the tail instead of intersecting it with extra meshes.
-    if (cat) tail.children[0].userData.striped = true;
-  }
-  oval(body, fur, 0, 0.59, 0, 0.66, 0.63, 0.55);
-  oval(body, belly, 0, 0.56, 0.18, 0.53, 0.55, 0.423);
-  const arms = [],
-    ears = [],
-    eyes = [];
-  for (const i of [-1, 1]) {
-    if (!bird) oval(body, fur, i * 0.46, 0.29, 0.04, 0.32, 0.28, 0.4);
-    const paw = group(body, i * (bird ? 0.56 : 0.345), 0.785, 0.34);
-    arms.push(paw);
-    if (bird) {
-      for (let n = 0; n < 3; n++)
-        oval(
-          paw,
-          n === 1 ? dark : fur,
-          i * (0.14 - n * 0.05),
-          -0.21 - n * 0.068,
-          -n * 0.07,
-          0.145,
-          0.285,
-          0.175,
-          i * 0.48
-        );
-      oval(paw, fur, 0, -0.05, 0, 0.195, 0.245, 0.175, i * 0.5);
-    } else {
-      oval(paw, fur, 0, -0.26, 0.075, 0.18, 0.335, 0.188, i * 0.09);
-      oval(paw, liz ? fur : cream, 0, -0.59, 0.205, 0.215, 0.19, 0.241);
-      for (const j of [-1, 0, 1]) oval(paw, liz ? 0xc3ee5d : cream, j * 0.102, -0.625, 0.347, 0.069, 0.087, 0.093);
+    for (const i of side) {
+      oval(body, 0xc8f4ff, i * 0.655, 1.688, -0.391, 0.349, 0.694, 0.176, -i * 0.704);
+      oval(body, 0x91deec, i * 0.846, 1.212, -0.392, 0.414, 0.248, 0.151, i * 0.24);
+      stroke(
+        body,
+        cocoa,
+        [
+          [i * 0.25, 1.745, 0],
+          [i * 0.313, 2.144, 0],
+          [i * 0.451, 2.263, 0]
+        ],
+        0.039
+      );
+      oval(body, cocoa, i * 0.451, 2.263, 0, 0.104, 0.104, 0.104);
     }
-    if (bird || liz)
-      for (const j of [-1, 0, 1])
-        oval(body, bird ? 0xff8045 : fur, i * 0.285 + j * 0.107, 0.105, 0.385, 0.092, 0.106, 0.21);
-  }
-  // Teal kerchief with a rounded, extruded North Star charm.
-  oval(body, teal, 0, 0.957, 0.005, 0.697, 0.22, 0.64);
-  const scarf = new T.Shape();
-  scarf.moveTo(-0.38, 0.935);
-  scarf.quadraticCurveTo(-0.02, 0.49, 0.085, 0.63);
-  scarf.lineTo(0.38, 0.935);
-  scarf.quadraticCurveTo(0, 0.89, -0.38, 0.935);
-  mesh(
-    body,
-    new T.ExtrudeGeometry(scarf, { depth: 0.044, bevelSize: 0.024, bevelThickness: 0.021, bevelSegments: 3 }),
-    0x007e80,
-    0,
-    0,
-    0.566
-  );
-  const star = new T.Shape();
-  for (let j = 0; j < 10; j++) {
-    const a = (j * pi) / 5,
-      r = j % 2 ? 0.089 : 0.156;
-    star[j ? "lineTo" : "moveTo"](r * sin(a), r * cos(a));
-  }
-  star.closePath();
-  mesh(
-    body,
-    new T.ExtrudeGeometry(star, { depth: 0.04, bevelSize: 0.021, bevelThickness: 0.018, bevelSegments: 4 }),
-    0xffbf19,
-    0,
-    0.86,
-    0.642
-  );
-  const head = group(body, 0, 1.68, 0.018);
-  const face = oval(head, fur, 0, 0, 0, 1, 0.76, 0.82);
-  const pos = face.geometry.attributes.position;
-  for (let k = 0; k < pos.count; k++) {
-    const y = pos.getY(k),
-      f = 1 - 0.115 * y;
-    pos.setXYZ(k, pos.getX(k) * f, y, pos.getZ(k) * f);
-  }
-  face.geometry.computeVertexNormals();
-  // A painted vinyl surface wraps around the head, including its rear.
-  const tex = document.createElement("canvas");
-  tex.width = 1024;
-  tex.height = 512;
-  const ctx = tex.getContext("2d");
-  ctx.scale(2 / 3, 2 / 3);
-  ctx.fillStyle = "#" + fur.toString(16);
-  ctx.fillRect(0, 0, 1536, 768);
-  function patch(x, y, w, h, c, angle = 0) {
-    ctx.fillStyle = c;
-    ctx.beginPath();
-    ctx.ellipse(x, y, w, h, angle, 0, pi * 2);
-    ctx.fill();
-  }
-  if (dog) {
-    ctx.fillStyle = "#fff1d8";
-    ctx.beginPath();
-    ctx.moveTo(318, -4);
-    ctx.bezierCurveTo(352, 189, 365, 303, 313, 415);
-    ctx.lineTo(455, 415);
-    ctx.bezierCurveTo(403, 303, 416, 189, 450, -4);
-    ctx.fill();
-  }
-  if (cat) for (const i of [-1, 0, 1]) patch(384 + i * 84, 105, 22, 123, "#415386", i * 0.17);
-  if (liz)
-    for (const [x, y, r] of [
-      [380, 88, 59],
-      [286, 156, 36],
-      [484, 153, 39],
-      [590, 210, 17],
-      [185, 225, 19],
-      [993, 236, 36],
-      [1190, 194, 54],
-      [1276, 302, 23]
-    ])
-      patch(x, y, r * 1.35, r, "#e4f68a");
-  if (bird) for (const i of [-1, 1]) patch(384 + i * 83, 453, 160, 225, "#ffda4b", i * 0.22);
-  else patch(384, 667, 330, liz ? 228 : 238, liz ? "#ffed9a" : "#fff1d8");
-  if (cat)
-    for (const i of [-1, 1])
-      for (let j = 0; j < 2; j++) patch(384 + i * 328, 360 + j * 52, 110, 16, "#415386", i * (j - 0.5) * 0.46);
-  function blush(x, y, w, h, c) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(w, h);
-    const tone = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-    tone.addColorStop(0, c);
-    tone.addColorStop(1, c.slice(0, 7) + "00");
-    ctx.fillStyle = tone;
-    ctx.fillRect(-1, -1, 2, 2);
-    ctx.restore();
-  }
-  for (const i of [-1, 1]) {
-    blush(384 + i * 103, 375, 46, 70, "#6228347a");
-    blush(384 + i * 156, 422, 54, 27, "#ff726b99");
-    if (dog) blush(384 + i * 305, 332, 100, 240, "#8b3c127a");
-  }
-  blush(384, 469, 119, 87, "#a74b3047");
-  const map = new T.CanvasTexture(tex);
-  face.material = vinyl(0xffffff, map);
-  for (const i of [-1, 1]) {
-    const ear = group(head, i * 0.68, 0.478, 0);
-    ears.push(ear);
-    if (dog) {
-      oval(ear, 0xf69732, i * 0.223, -0.398, 0.043, 0.339, 0.624, 0.4, i * 0.44);
+    oval(body, gold, 0, 0.999, 0, 0.958, 1, 0.802);
+    for (const y of [0.425, 0.788]) {
+      const ring = mesh(body, new T.TorusGeometry(0.96 * Math.sqrt(1 - (y - 1) ** 2), 0.083, 12, 52), cocoa, 0, y, 0);
+      ring.rotation.x = pi / 2;
+      ring.scale.y = 0.843;
     }
-    if (cat) {
-      const outline = new T.Shape();
-      outline.moveTo(-0.36, 0);
-      outline.quadraticCurveTo(0, 0.92, 0.15, 0.63);
-      outline.quadraticCurveTo(0.31, 0.33, 0.25, -0.12);
-      outline.lineTo(-0.36, 0);
-      for (const c of [fur, 0xff9b99]) {
-        const tip = mesh(
-          ear,
-          new T.ExtrudeGeometry(outline, { depth: 0.075, bevelSize: 0.074, bevelThickness: 0.084, bevelSegments: 6 }),
-          c,
-          0,
-          c === fur ? -0.203 : -0.088,
-          c === fur ? 0 : 0.126
-        );
-        tip.scale.set(i * (c === fur ? 1 : 0.62), c === fur ? 1 : 0.61, 1);
-      }
-    }
-    const eye = group(head, i * 0.397, 0.044, 0.748);
-    eye.rotation.y = i * 0.315;
-    eyes.push(eye);
-    oval(eye, 0x553337, 0, -0.006, 0, 0.107, 0.154, 0.057);
-    oval(eye, 0x211928, 0, 0.008, 0.012, 0.099, 0.139, 0.058);
-    oval(eye, 0xffffff, -0.026, 0.067, 0.066, 0.029, 0.032, 0.013);
-    oval(eye, 0xffe5cb, 0.036, -0.051, 0.065, 0.013, 0.014, 0.008);
-
-    if (cat)
-      for (let j = 0; j < 2; j++)
-        stroke(
-          head,
-          ink,
-          [
-            [i * 0.59, -0.205 - j * 0.062, 0.701],
-            [i * 0.772, -0.169 - j * 0.12, 0.622],
-            [i * 0.96, -0.135 - j * 0.17, 0.5]
-          ],
-          0.017
-        );
+    smile(1.34, 0.712, 0.307, false, 0.067);
+    for (const i of side) oval(body, 0xffcf46, i * 0.821, 0.888, 0.317, 0.176, 0.222, 0.154, i * 0.33);
   }
-  if (bird) {
-    for (let j = 0; j < 3; j++)
-      oval(head, fur, -0.18 + j * 0.12, 0.725 - j * 0.052, -0.018, 0.14, 0.31, 0.147, 1.06 - j * 0.31);
-    oval(head, 0xff7839, 0, -0.105, 0.797, 0.167, 0.138, 0.192);
-    oval(head, 0xd75c32, 0, -0.211, 0.79, 0.117, 0.114, 0.13);
-  } else {
-    if (!liz) for (const i of [-1, 1]) oval(head, cream, i * 0.139, -0.155, 0.751, 0.242, 0.178, 0.106);
-    oval(head, 0x562335, 0, -0.266, 0.8, 0.165, 0.15, 0.042);
-    oval(head, 0xff7787, 0, -0.338, 0.828, 0.105, 0.075, 0.032);
-    if (!liz) {
-      for (const i of [-1, 1]) oval(head, cream, i * 0.106, -0.157, 0.806, 0.128, 0.093, 0.074);
-      oval(head, cat ? 0xe78773 : ink, 0, -0.087, 0.872, 0.108, 0.072, 0.054);
-    } else for (const i of [-1, 1]) oval(head, 0x638430, i * 0.053, -0.061, 0.834, 0.019, 0.022, 0.012);
-  }
-  // Bake solid colors and gentle contact shading into one indexed mesh per moving joint.
+  // Bake solid colors and gentle contact shading into one indexed mesh per companion.
   const coating = vinyl(0xffffff, null, 0, true),
     v = new T.Vector3(),
     normal = new T.Vector3();
-  for (const joint of [body, head, tail, ...ears, ...eyes, ...arms]) {
-    const parts = joint.children.filter(o => o.isMesh && o !== face);
-    if (!parts.length) continue;
+  {
+    const parts = body.children.slice();
     const positions = [],
       normals = [],
       finishes = [],
@@ -337,21 +202,10 @@ function model(kind) {
       for (let j = 0; j < position.count; j++) {
         v.fromBufferAttribute(position, j).applyMatrix4(matrix);
         normal.fromBufferAttribute(ns, j).applyMatrix3(nmat).normalize();
-        let ao = 1;
-        if (joint === body) {
-          ao -= 0.22 * Math.exp(-((v.y - 1) ** 2) * 19) + 0.13 * Math.exp(-v.y * 7);
-          if (v.z > 0.62) ao = 1;
-        } else if (arms.includes(joint)) ao -= 0.19 * Math.max(0, 1 + v.y * 2.1) + 0.17 * Math.max(0, -v.y - 0.62) * 5;
-        else if (joint === tail) ao -= 0.22 * Math.max(0, 1 - Math.abs(v.x));
+        const ao = 1 - 0.18 * Math.exp(-Math.max(0, v.y) * 5);
         positions.push(v.x, v.y, v.z);
         normals.push(normal.x, normal.y, normal.z);
-        const band = part.userData.striped && [11, 12, 13, 14, 19, 20, 21, 22].includes(Math.floor(j / 13));
-        finishes.push(
-          color.r * ao * (band ? 0.55 : 1),
-          color.g * ao * (band ? 0.6 : 1),
-          color.b * ao * (band ? 0.75 : 1),
-          gloss.value
-        );
+        finishes.push(color.r * ao, color.g * ao, color.b * ao, gloss.value);
       }
       const flip = matrix.determinant() < 0;
       for (let j = 0; j < (ix?.count ?? position.count); j += 3) {
@@ -360,38 +214,38 @@ function model(kind) {
           c = ix ? ix.getX(j + 2) : j + 2;
         indices.push(offset + a, offset + (flip ? c : b), offset + (flip ? b : c));
       }
-      joint.remove(part);
+      body.remove(part);
     }
     const g = new T.BufferGeometry();
     g.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
     g.setAttribute("normal", new T.Float32BufferAttribute(normals, 3));
     g.setAttribute("finish", new T.Float32BufferAttribute(finishes, 4));
     g.setIndex(indices);
-    joint.add(new T.Mesh(g, coating));
+    body.add(new T.Mesh(g, coating));
   }
-  return { toy, head, arms, ears, tail, eyes };
+  return { toy };
 }
-export function open(kind, getState, feedPet) {
+export function open(kind, getState, feedPet, form) {
   if (document.getElementById("toy-room")) return;
   const room = document.createElement("dialog");
   room.id = "toy-room";
   room.setAttribute("aria-labelledby", "toy-name");
-  room.addEventListener("click", e => {
+  room.addEventListener("click", (e) => {
     if (e.target.closest("#badge-pop a")) room.close();
     e.stopPropagation();
   });
-  room.addEventListener("keydown", e => e.stopPropagation());
+  room.addEventListener("keydown", (e) => e.stopPropagation());
   room.innerHTML = `<div class="toy-top"><div><small>★ &nbsp; GOALBOOK &nbsp; / &nbsp; PLAYROOM</small><h2 id="toy-name"></h2></div><button aria-label="Close playroom" class="toy-close">×</button></div>
-    <div class="toy-stage"><canvas tabindex="0" aria-label="Drag or use arrow keys to rotate. Pinch or use plus and minus to zoom. Tap or press Enter to pet."></canvas><div class="toy-response" role="status"></div>
+    <div class="toy-stage"><canvas tabindex="0" aria-label="Drag or use arrow keys to rotate. Pinch or use plus and minus to zoom. Tap or press Enter to bounce."></canvas><div class="toy-response" role="status"></div>
     <div class="toy-camera"><button aria-label="Zoom out">−</button><button aria-label="Reset view">↺</button><button aria-label="Zoom in">+</button></div></div>
     <div class="toy-care" hidden><div></div><button type="button"></button></div>
-    <p class="toy-help">Drag to turn · Pinch to zoom · Tap to pet</p>
-    <div class="toy-actions"><button>Pet</button><button>High five</button><button>Spin</button><button>Play ball</button></div>
-    <div class="toy-tabs">${Object.keys(names)
-      .map(k => `<button data-kind="${k}"><img alt="" src="${Pet.portrait(k)}">${types[k]}</button>`)
+    <p class="toy-help">Drag to turn · Pinch to zoom · Tap to bounce</p>
+    <div class="toy-actions"><button>Bounce</button><button>Wobble</button><button>Spin</button><button>Play ball</button></div>
+    <div class="toy-tabs">${Object.keys(Pet.KINDS)
+      .map((k) => `<button data-kind="${k}"><img alt="" src="${Pet.portrait(k)}">${Pet.KINDS[k].label}</button>`)
       .join("")}</div>`;
   document.body.append(room);
-  const q = s => room.querySelector(s),
+  const q = (s) => room.querySelector(s),
     canvas = q("canvas"),
     message = q(".toy-response");
   q(".toy-close").onclick = () => room.close();
@@ -451,14 +305,6 @@ export function open(kind, getState, feedPet) {
   shadow.rotation.x = -pi / 2;
   shadow.position.set(0, 0.007, 0.07);
   ground.add(shadow);
-  const contacts = new T.Group();
-  ground.add(contacts);
-  for (const side of [-1, 1]) {
-    const paw = shadow.clone();
-    paw.scale.set(0.335, 0.39, 1);
-    paw.position.set(0.345 * side, 0.01, 0.535);
-    contacts.add(paw);
-  }
   const ball = new T.Mesh(new T.SphereGeometry(0.165, 20, 14), vinyl(0xf54828, null, 0.38));
   ball.visible = false;
   scene.add(ball);
@@ -479,14 +325,14 @@ export function open(kind, getState, feedPet) {
     eyeX = 0,
     eyeY = 0;
   const reset = () => {
-    yaw = 0.34;
+    yaw = 0.18;
     pitch = 0.17;
     zoom = 1;
     eyeX = eyeY = 0;
   };
   const rigs = new Map();
   function dispose(obj) {
-    obj.traverse(m => {
+    obj.traverse((m) => {
       m.geometry?.dispose();
       m.material?.map?.dispose();
       m.material?.uniforms?.paint?.value?.dispose();
@@ -499,11 +345,13 @@ export function open(kind, getState, feedPet) {
   room.refreshPet = () => {
     const s = getState(),
       adopted = s?.pet?.kind === selected;
-    q("#toy-name").textContent = (adopted && s.pet.name) || names[selected];
+    q("#toy-name").textContent = (adopted && s.pet.name) || Pet.KINDS[selected].names[0];
     care.hidden = !adopted;
-    q(".toy-help").textContent = adopted ? "Drag to turn · Pinch to zoom · Tap to pet"
-      : s?.pet?.kind ? `Preview only · ${s.pet.name} is still your saved companion.`
-      : "Preview only · Close and adopt a companion to save it and start feeding.";
+    q(".toy-help").textContent = adopted
+      ? "Drag to turn · Pinch to zoom · Tap to bounce"
+      : s?.pet?.kind
+        ? `Preview only · ${s.pet.name} is still your saved companion.`
+        : "Preview only · Close and adopt a companion to save it and start feeding.";
     if (!adopted) return;
     care.firstElementChild.innerHTML = Pet.health(s);
     feed.disabled = !Pet.ready(s);
@@ -528,8 +376,13 @@ export function open(kind, getState, feedPet) {
     action = "";
     message.textContent = "";
     selected = k;
+    // Reflect the preview in the form. Only Adopt or Save changes the plan.
+    if (form?.isConnected) {
+      form.elements.namedItem("pet-kind").value = k;
+      form.querySelector("#pet-name").placeholder = "Name, e.g. " + Pet.KINDS[k].names[0];
+    }
     room.refreshPet();
-    room.querySelectorAll("[data-kind]").forEach(b => b.setAttribute("aria-pressed", b.dataset.kind === k));
+    room.querySelectorAll("[data-kind]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.kind === k));
   }
   select(kind);
   function play(name) {
@@ -546,7 +399,7 @@ export function open(kind, getState, feedPet) {
     message.textContent = {
       eat: "Yum! ♥",
       pet: "♥  More, please!",
-      wave: "High five!",
+      wave: "Wobble!",
       spin: "Wheee!",
       ball: "Catch!"
     }[name];
@@ -569,7 +422,7 @@ export function open(kind, getState, feedPet) {
     }
     if (name !== "eat") window.Rewards?.Sound.voice(selected);
   }
-  room.querySelectorAll("[data-kind]").forEach(b => (b.onclick = () => select(b.dataset.kind)));
+  room.querySelectorAll("[data-kind]").forEach((b) => (b.onclick = () => select(b.dataset.kind)));
   room
     .querySelectorAll(".toy-actions button")
     .forEach((b, i) => (b.onclick = () => play(["pet", "wave", "spin", "ball"][i])));
@@ -585,12 +438,12 @@ export function open(kind, getState, feedPet) {
     const [a, b] = fingers.values();
     return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
   };
-  canvas.onpointerdown = e => {
+  canvas.onpointerdown = (e) => {
     canvas.setPointerCapture(e.pointerId);
     fingers.set(e.pointerId, e);
     moved = fingers.size > 1;
   };
-  canvas.onpointermove = e => {
+  canvas.onpointermove = (e) => {
     const box = canvas.getBoundingClientRect();
     eyeX = clamp((e.clientX - box.left) / box.width - 0.5, -0.5, 0.5);
     eyeY = clamp((e.clientY - box.top) / box.height - 0.5, -0.5, 0.5);
@@ -612,11 +465,11 @@ export function open(kind, getState, feedPet) {
     eyeX = eyeY = 0;
     wake();
   };
-  canvas.onpointercancel = e => {
+  canvas.onpointercancel = (e) => {
     fingers.delete(e.pointerId);
     moved = true;
   };
-  canvas.onpointerup = e => {
+  canvas.onpointerup = (e) => {
     fingers.delete(e.pointerId);
     if (moved) return;
     const rect = canvas.getBoundingClientRect();
@@ -624,11 +477,11 @@ export function open(kind, getState, feedPet) {
     ray.setFromCamera(pointer, camera);
     play(ray.intersectObject(rig.toy, true).length ? "pet" : "ball");
   };
-  canvas.onwheel = e => {
+  canvas.onwheel = (e) => {
     e.preventDefault();
     magnify(Math.exp(-e.deltaY * 0.0015));
   };
-  canvas.onkeydown = e => {
+  canvas.onkeydown = (e) => {
     if (e.key === "ArrowLeft") yaw -= 0.27;
     else if (e.key === "ArrowRight") yaw += 0.27;
     else if (e.key === "ArrowUp") pitch = clamp(pitch + 0.13, -0.06, 1.06);
@@ -662,7 +515,7 @@ export function open(kind, getState, feedPet) {
     frame = requestAnimationFrame(draw);
     const elapsed = now - last;
     const active = action || fingers.size || now - lastInput < 350;
-    if (!active && ((reduce && last > lastInput) || elapsed < 32)) return;
+    if (!active && last && last > lastInput) return;
     // Only lower resolution during sustained load. Never count the idle cap as lag.
     if (active && elapsed < 1000 && last) {
       if (elapsed > 37) {
@@ -683,9 +536,8 @@ export function open(kind, getState, feedPet) {
       }
     }
     last = now;
-    const { toy, head, arms, ears, tail, eyes } = rig;
-    const t = reduce ? 0 : now * 0.001,
-      u = clamp((now - start) / 1450, 0, 1);
+    const { toy } = rig;
+    const u = clamp((now - start) / 1450, 0, 1);
     if (reduce && action && now - start > 350) {
       message.textContent = "";
       action = "";
@@ -694,8 +546,7 @@ export function open(kind, getState, feedPet) {
       action = "";
       message.textContent = "";
     }
-    const phase = sin(u * pi),
-      p = reduce ? 0.2 : 1;
+    const phase = sin(u * pi);
     const spin = action === "spin" && !reduce,
       wave = action === "wave" && !reduce,
       rub = action === "pet",
@@ -704,28 +555,14 @@ export function open(kind, getState, feedPet) {
       chew = eating ? phase * Math.abs(sin(4 * pi * u)) : 0;
     const lift = catchBall ? Math.max(0, 1 - Math.pow((u - 0.52) * 3.4, 2)) : 0;
     toy.rotation.y = yaw + (spin && !reduce ? 2 * pi * u * u * (3 - 2 * u) : 0);
-    toy.position.y =
-      p * (0.49 * lift + (spin ? 0.205 * phase : 0) + (eating && u > 0.7 ? 0.14 * sin(((u - 0.7) * pi) / 0.3) : 0));
-    shadow.material.opacity = 0.88 - 0.72 * lift;
-    contacts.rotation.y = toy.rotation.y;
-    contacts.visible = !spin && lift < 0.14;
-    contacts.children[1].visible = !wave;
-    tail.rotation.z = sin(t * (action ? 14 : 4)) * (action ? 0.41 : 0.19);
-    head.rotation.z = 0.047 * sin(t * 1.7) + (rub ? 0.28 * phase : wave ? -0.18 * phase : 0);
-    head.rotation.y = 0.09 * sin(t * 0.96) + eyeX * 0.33 + (catchBall ? 0.52 * sin(2 * pi * u) : 0);
-    head.rotation.x = eyeY * 0.24 + 0.032 * sin(t * 2.3) - 0.13 * lift + p * 0.24 * chew;
-    head.position.y = 1.68 + 0.017 * sin(t * 2.8) - p * 0.08 * chew;
-    eyes.forEach(o => (o.scale.y = rub || chew > 0.45 ? 0.13 : 1 - 0.95 * Math.pow(Math.max(0, cos(t * 1.73)), 160)));
-    arms.forEach((o, i) => {
-      const hi = wave && i === 1 ? Math.min(1, phase * 2) : 0;
-      o.rotation.x = -hi * 1.25 - lift * 0.9;
-      const flap = selected === "bird" && !reduce && (spin || catchBall) ? 0.55 * phase * (1 + sin(t * 20)) : 0;
-      o.rotation.z = (i ? 1 : -1) * (flap + hi * (1.66 + 0.23 * sin(t * 18)) + 0.87 * lift);
-    });
-    ears.forEach(
-      (o, i) =>
-        (o.rotation.z = (i ? 1 : -1) * (0.04 * sin(t * 3) + lift * 0.38 + (spin ? 0.34 * phase : 0) + 0.18 * chew))
-    );
+    const bounce = rub && !reduce ? Math.abs(sin(3 * pi * u)) * (1 - u) ** 2 : 0;
+    toy.position.y = 0.49 * lift + (spin ? 0.205 * phase : 0) + 0.51 * bounce;
+    const squash = reduce ? 0 : 0.11 * chew + 0.12 * bounce;
+    toy.scale.set(1 + squash * 0.5, 1 - squash, 1 + squash * 0.5);
+    toy.rotation.z = wave ? 0.21 * sin(6 * pi * u) * phase : 0;
+    toy.rotation.y += eyeX * 0.16;
+    toy.rotation.x = eyeY * 0.1;
+    shadow.material.opacity = 0.88 - 0.72 * lift - 0.52 * bounce;
     ball.visible = bounceShadow.visible = catchBall;
     if (catchBall) {
       const x = (0.5 - u) * 2.52;
@@ -735,7 +572,7 @@ export function open(kind, getState, feedPet) {
       ball.position.set(x, 0.175 + 1.662 * (1 - 4 * (u - 0.5) ** 2), 0.855 + 0.28 * phase);
       ball.rotation.set(1, u * 9, 0.7);
     }
-    const d = Math.max(7.22, 6.68 / camera.aspect) / zoom + 0.66 * lift * p;
+    const d = Math.max(7.22, 6.68 / camera.aspect) / zoom + 0.66 * lift;
     camera.position.set(0, 1.075 + d * sin(pitch), d * cos(pitch));
     camera.lookAt(0, 1.075, 0);
     renderer.render(scene, camera);

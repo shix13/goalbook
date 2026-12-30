@@ -1,40 +1,17 @@
 /* The companion */
-.pet-layer{position:fixed;left:0;right:0;bottom:6px;height:0;z-index:60;pointer-events:none}
+.pet-layer{position:fixed;right:16px;bottom:12px;z-index:60;pointer-events:none}
 .pet-layer[hidden]{display:none}
-.pet{position:absolute;left:0;bottom:0;width:96px;height:96px;padding:0;border:0;background:none;pointer-events:auto;cursor:pointer;will-change:transform}
+.pet{position:relative;display:block;width:84px;height:84px;padding:0;border:0;background:none;pointer-events:auto;cursor:pointer}
 .pet:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-radius:16px}
-.pet-flip{position:absolute;inset:0;display:block;transform-origin:50% 100%;transform:scale(var(--pet-scale,1))}
-.pet-flip.left{transform:scale(calc(var(--pet-scale,1) * -1),var(--pet-scale,1))}
-/* The picture: portraits at rest, distance-driven steps while roaming */
+.pet-figure{position:absolute;inset:0;transform-origin:50% 100%;transform:scale(var(--pet-scale,1))}
+.pet-figure .pet-art{width:100%;height:100%}
+.pet-figure img{transform-origin:50% 100%}
 .pet-art{position:relative;display:block}
 .pet-art img{position:relative;display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 3px 4px #0002)}
 .pet-shadow{position:absolute;left:18%;right:18%;bottom:-2px;height:8px;border-radius:50%;background:radial-gradient(#0004,#0000 70%)}
-.pet-flip .pet-art{width:100%;height:100%}
-.pet-flip .pet-art img{transform-origin:50% 100%}
-
-.pet-stride{display:none;position:absolute;inset:0;background-size:1600% 100%;background-repeat:no-repeat}
-.mode-walk .pet-stride{display:block}
-.mode-walk .pet-art img{visibility:hidden}
-@keyframes pet-breathe{50%{transform:scale(1.02,.975)}}
-@keyframes pet-eat{0%,100%{transform:rotate(0)}50%{transform:rotate(14deg) translateY(3px)}}
-@keyframes pet-jump{0%,100%{transform:translateY(0)}40%{transform:translateY(-24px) rotate(-6deg)}}
-@keyframes pet-float{0%{opacity:0;transform:translate(0,0)}30%{opacity:1}100%{opacity:0;transform:translate(10px,-22px)}}
-@keyframes pet-look{0%,86%,100%{transform:rotate(0)}90%,96%{transform:rotate(-5deg)}}
-
-.mode-idle .pet-art img{animation:pet-breathe 2.8s ease-in-out infinite,pet-look 7s ease-in-out infinite}
-.mode-sleep .pet-art img{transform:translateY(6px) scale(1.04,.88);filter:drop-shadow(0 3px 4px #0002) brightness(.92);animation:pet-breathe 3.6s ease-in-out infinite}
-.mode-eat .pet-art img{animation:pet-eat .38s ease-in-out infinite}
-.mode-happy .pet-flip{animation:pet-jump .6s ease-out 2}
-.pet-z{position:absolute;right:6px;top:-2px;display:none;color:var(--muted);font:800 15px Bricolage,sans-serif}
-.pet-z i{font-style:normal;font-size:11px;margin-left:2px}
-.mode-sleep .pet-z{display:block;animation:pet-float 2.4s ease-out infinite}
-.pet-food{position:absolute;bottom:0;right:-6px;font-size:22px;line-height:1}
-.pet-flip.left~.pet-food{right:auto;left:-6px}
-.mood-hungry .pet-art img,.pet-art.mood-hungry img{filter:drop-shadow(0 3px 4px #0002) saturate(.55) brightness(.95)}
+.pet-food{position:absolute;bottom:0;right:0;font-size:22px;line-height:1}
 .pet-bubble{position:absolute;left:50%;top:-26px;transform:translateX(-50%);display:none;padding:2px 8px;border-radius:99px;background:var(--surface);box-shadow:0 4px 12px #0003;font-size:15px;white-space:nowrap}
 .pet-bubble:not(:empty){display:block}
-.pet-bubble.ask{animation:pet-ask 1.4s ease-in-out infinite}
-@keyframes pet-ask{50%{transform:translate(-50%,-4px)}}
 @keyframes bowl-ask{50%{transform:translateY(-4px)}}
 .pet-heart{position:fixed;z-index:61;pointer-events:none;font-size:20px}
 
@@ -81,7 +58,7 @@
   .pet-kinds{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(prefers-reduced-motion:reduce){
-  .pet-art img,.pet-flip,.pet-bubble,.bowl{animation:none!important}
+  .bowl{animation:none!important}
 }
 @media print{.pet-layer,.pet-panel{display:none!important}}
 
@@ -98,7 +75,7 @@ body:has(#pet-panel:not([hidden])) .pet-invite{display:none}
 
 /* Calmer: a compact adoption card and a small round invite */
 .pet-adopt .pet-kinds{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
-.pet-adopt .pet-kind{padding:8px 4px}
+.pet-adopt .pet-kind{padding:8px 4px;min-width:0;overflow-wrap:anywhere;align-content:start}
 .pet-adopt .pet-kind .pet-art{max-width:72px}
 .pet-adopt .pet-kind b{font-size:14px}
 .pet-name-row{display:flex;gap:8px;align-items:center}
@@ -130,7 +107,8 @@ body.menu-open .pet-invite,body.menu-open .pet-layer,body.menu-open .pet-panel{d
 #toy-room .toy-actions button,.pet-actions .toy-open,.pet-adopt .toy-open{background:#086b64;color:#fff;border-radius:16px;min-height:44px;padding:8px;font-weight:750}
 #toy-room .toy-actions button:hover{background:#084944}
 #toy-room .toy-actions button:last-child{background:#ffcb51;color:#433411}
-#toy-room .toy-tabs button{border:2px solid transparent;border-radius:18px;font-size:14px;padding:4px 0 9px}
+.toy-tabs{align-items:stretch}
+#toy-room .toy-tabs button{display:flex;flex-direction:column;align-items:center;overflow-wrap:anywhere;border:2px solid transparent;border-radius:18px;font-size:14px;padding:4px 0 9px}
 #toy-room .toy-tabs button[aria-pressed=true]{background:#e1f5eb;border-color:#16847a}
 .toy-tabs img{width:100%;height:clamp(44px,9dvh,76px);display:block;object-fit:contain;margin:0 auto 4px}
 .pet-adopt .toy-open{margin:10px 0 0;width:100%}
@@ -163,5 +141,8 @@ body.menu-open .pet-invite,body.menu-open .pet-layer,body.menu-open .pet-panel{d
   @keyframes meal-fill{from{transform:scaleX(0)}}
   .pet-track .filled:last-of-type,.pet-track .filled:has(+i:not(.filled)){transform-origin:left;animation:meal-fill .36s ease-out}
 }
-@media(prefers-reduced-motion:reduce){.mode-sleep .pet-z,.pet-bubble.ask,.bowl.ready{animation:none}}
+@media(prefers-reduced-motion:reduce){.bowl.ready{animation:none}}
 .toy-heart{position:absolute;left:48%;top:25%;font-size:24px;color:#ea5764;text-shadow:0 1px 3px #fff;pointer-events:none}
+
+/* Keep earned badges clear of the companion tabs and feeding controls. */
+#toy-room .badge-pop{top:16vh;bottom:auto}

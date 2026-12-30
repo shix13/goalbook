@@ -281,13 +281,9 @@
         [N.C5, N.E5, N.G5].forEach(f => tone(a, f, .36, .9, {type: "triangle", volume: .11}));
         [N.C6, N.E6, N.G6, N.E6, N.G6].forEach((f, i) => tone(a, f, .4 + i * .07, .25, {type: "sine", volume: .05}));
       }),
-      // The pet says hello: a bark, a meow, a chirp or a little click.
-      voice: kind => play(a => {
-        if (kind === "dog") { tone(a, 420, 0, .09, {type: "square", volume: .07, slide: .55}); tone(a, 380, .14, .1, {type: "square", volume: .06, slide: .5}); }
-        else if (kind === "cat") { tone(a, 620, 0, .45, {type: "sine", volume: .1, slide: 1.35}); tone(a, 830, .22, .3, {type: "triangle", volume: .05, slide: .6}); }
-        else if (kind === "bird") [0, .08, .16, .3].forEach((t, i) => tone(a, 2200 + i * 180, t, .06, {type: "sine", volume: .06, slide: 1.3}));
-        else { tone(a, 180, 0, .05, {type: "square", volume: .05}); tone(a, 140, .08, .05, {type: "square", volume: .04}); }
-      }),
+      // Short spring sound on tap.
+      voice: kind => play(a => tone(a, {dog: 620, cat: 340, bird: 480, lizard: 540}[kind] || 440,
+        0, .16, {type: "sine", volume: .075, slide: 1.65})),
       // Munching: three soft crunches.
       munch: () => play(a => [0, .16, .32].forEach(t => tone(a, 240, t, .07, {type: "triangle", volume: .08, slide: .6}))),
       // A new level: a quick scale run into a big chord.

@@ -1116,7 +1116,7 @@
       button.disabled = true;
       button.textContent = "Opening…";
       import("./play.js").then(({open}) => {
-        if (!locked && button.getClientRects().length) open(kind, () => store.state, feedPet);
+        if (!locked && button.getClientRects().length) open(kind, () => store.state, feedPet, button.form);
       }).catch(() => toast("The playroom couldn't open. Reload and try again."))
         .finally(() => { button.disabled = false; button.textContent = label; });
     }

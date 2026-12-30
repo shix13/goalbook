@@ -239,10 +239,12 @@ assert.equal(C.calendar(new Date(2028, 0, 1)).phase, 'after');
   const old = copy(st); old.pet.adopted = back(10); old.pet.days = {[back(10)]: {fed: 1}};
   assert.equal(P.mood(old).key, 'hungry', 'no meals for days: hungry, never gone');
   assert.equal(P.stage({pet: {kind: 'dog', past: 70, days: {}}}).name, 'Grown');
+  assert.deepEqual(Object.values(P.KINDS).map(k => k.label), ['Sun', 'Teddy bear', 'Cinnamon bun', 'Beeswax bee']);
+  assert.match(P.card(st), /Miso[\s\S]*teddy bear/);
   for (const kind of Object.keys(P.KINDS)) {
     assert.ok(P.art(kind).includes(`src="${P.portrait(kind)}"`));
     assert.ok(P.portrait(kind).startsWith(`pets/${kind}.webp?v=`));
-    for (const suffix of ['', '-walk']) assert.ok(fs.existsSync(path.join(app, 'pets', kind + suffix + '.webp')));
+    assert.ok(fs.existsSync(path.join(app, 'pets', kind + '.webp')));
   }
   assert.match(P.adopt(), /Meet in 3D/);
   assert.match(P.card(st), /Play in 3D/);
