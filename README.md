@@ -10,6 +10,8 @@ Turn annual goals into monthly actions and weekly habits. Goalbook runs on your 
 
 The 2027 web planner works without installing anything. Browser-only plans stay in that browser profile and are lost if you clear site data. Anyone using the profile can open them. Desktop files, media, PINs, backups and year rollover stay separate. [Firebase setup for maintainers](docs/online.md).
 
+In the web planner and current source, select **Adopt a pet → Meet in 3D** to try the four companions. Once adopted, tap your pet and choose **Play in 3D**. Drag to turn, zoom, or tap to pet. Each daily task earns one meal. Feeding fills one segment of the daily health bar. Playing never spends a meal. The 3D view requires WebGL.
+
 ## [Download Goalbook](https://shix13.github.io/goalbook/#download)
 
 | Computer | Download | Install |
@@ -104,4 +106,4 @@ On macOS, `python3 tests/test_vault.py` tests disposable encrypted images. Run `
 
 ## License
 
-Goalbook is licensed under the [Apache License 2.0](LICENSE). Bundled assets include [Figtree and Bricolage Grotesque](app/fonts/LICENSE.txt), [Microsoft Fluent Emoji](app/pets/LICENSE.txt) and [QR Code Generator](app/vendor/LICENSE.txt). Each link opens the corresponding license.
+Goalbook is licensed under the [Apache License 2.0](LICENSE). Bundled assets include [Figtree and Bricolage Grotesque](app/fonts/LICENSE.txt), [Three.js r160](app/pets/LICENSE.txt) and [QR Code Generator](app/vendor/LICENSE.txt). Each link opens the corresponding license.

@@ -235,6 +235,7 @@
     const unreadable = [...document.querySelectorAll('[data-money][aria-invalid="true"]')].map(el => [el.id, el.value, $(`${el.id}-error`).textContent]);
     paintMain(V.tabs(ctx) + V[view](ctx));
     Pet.sync(store.state);
+    $("toy-room")?.refreshPet?.();
     if (!$("pet-panel").hidden && !petEditing) $("pet-panel").innerHTML = Pet.card(store.state, {floating: true});
     Tips.place(); // the page was rebuilt, so the tour finds what it points at again
     for (const [id, value, message] of unreadable) {
@@ -1109,6 +1110,16 @@
       render();
     }
     else if (d.weekCheck) finishWeek(d.weekCheck, button);
+    else if (d.play !== undefined) {
+      const kind = button.form?.querySelector("[name=pet-kind]:checked")?.value || store.state.pet?.kind || "dog";
+      const label = button.textContent;
+      button.disabled = true;
+      button.textContent = "Opening…";
+      import("./play.js").then(({open}) => {
+        if (!locked && button.getClientRects().length) open(kind, () => store.state, feedPet);
+      }).catch(() => toast("The playroom couldn't open. Reload and try again."))
+        .finally(() => { button.disabled = false; button.textContent = label; });
+    }
     else if (d.petFeed !== undefined) feedPet(button);
     else if (d.petChange !== undefined) openPetPanel(true);
     else if (d.petCancel !== undefined || d.petClose !== undefined) { closePetPanel(); render(); }
@@ -1370,11 +1381,13 @@
     }
   });
 
-  for (const dialog of document.querySelectorAll("dialog")) {
-    dialog.addEventListener("close", () => {
-      for (const id of ["toast", "announcer"]) if ($(id) && dialog.contains($(id))) document.body.appendChild($(id));
-    });
-  }
+  // Capture close on both static dialogs and the lazily created playroom.
+  document.addEventListener("close", ({target}) => {
+    for (const id of ["toast", "announcer", "badge-pop"]) {
+      const el = $(id);
+      if (el && target.contains(el)) document.body.appendChild(el);
+    }
+  }, true);
 
   addEventListener("hashchange", route);
   addEventListener("pagehide", () => store.keepDraft());

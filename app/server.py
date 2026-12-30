@@ -42,7 +42,7 @@ MOST_GOALS, MOST_PHOTOS, MOST_EVENTS, LONGEST_NOTE = 9000, 300, 3000, 500000
 MONTHS = {"%02d" % n for n in range(1, 13)}
 TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
          ".js": "text/javascript; charset=utf-8", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2"}
-FILES = ["index.html", "style.css", "core.js", "countries.js", "store.js", "art.js", "views.js", "memories.js", "years.js", "images.js", "pin.js", "pin.css", "videos.js", "phone-access.js", "vendor/qrcode.js", "extras.css", "rewards.js", "rewards.css", "tips.js", "week.js", "week.css", "accounts.js", "pet.js", "pet.css", "calendar.js", "calendar.css", "pets/dog.webp", "pets/cat.webp", "pets/bird.webp", "pets/lizard.webp", "app.js", "icon.png",
+FILES = ["index.html", "style.css", "core.js", "countries.js", "store.js", "art.js", "views.js", "memories.js", "years.js", "images.js", "pin.js", "pin.css", "videos.js", "phone-access.js", "vendor/qrcode.js", "extras.css", "rewards.js", "rewards.css", "tips.js", "week.js", "week.css", "accounts.js", "pet.js", "play.js", "pets/three.module.min.js", "pet.css", "calendar.js", "calendar.css", "pets/dog.webp", "pets/cat.webp", "pets/bird.webp", "pets/lizard.webp", "app.js", "icon.png",
          "fonts/body.woff2", "fonts/body-ext.woff2", "fonts/display.woff2", "fonts/display-ext.woff2"]
 ASSETS = {"/" + name: name for name in FILES}
 ASSETS["/"] = "index.html"
@@ -818,6 +818,7 @@ class Library:
 
 
 class Server(ThreadingHTTPServer):
+    request_queue_size = 32  # Browsers fetch planner scripts and styles in parallel.
     daemon_threads = True
 
     def handle_error(self, request, client_address):

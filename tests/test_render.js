@@ -240,6 +240,17 @@ assert.equal(C.calendar(new Date(2028, 0, 1)).phase, 'after');
   assert.equal(P.mood(old).key, 'hungry', 'no meals for days: hungry, never gone');
   assert.equal(P.stage({pet: {kind: 'dog', past: 70, days: {}}}).name, 'Grown');
   for (const kind of Object.keys(P.KINDS)) { assert.match(P.art(kind), new RegExp('src="/pets/' + kind + '.webp"')); assert.ok(fs.existsSync(path.join(app, 'pets', kind + '.webp'))); }
+  assert.match(P.adopt(), /Meet in 3D/);
+  assert.match(P.card(st), /Play in 3D/);
+  for (let n = 0; n <= 3; n++) {
+    const plan = copy(st);
+    plan.pet.days[t].fed = n;
+    const html = P.health(plan);
+    assert.match(html, new RegExp('aria-valuenow="' + n + '"'));
+    assert.equal((html.match(/class="filled"/g) || []).length, n);
+    assert.equal(P.ready(plan), 3 - n);
+  }
+  assert.match(P.health(old), /Hungry · 0\/3/);
   const hostile = copy(st); hostile.pet.name = '<img src=x onerror=1>';
   assert.doesNotMatch(P.card(hostile) + P.adopt(hostile.pet), /<img src=x/);
   // Two devices: one feeds, one finishes a task. Meals never count twice.

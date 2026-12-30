@@ -9,7 +9,7 @@ out = Path("_site/app")
 out.mkdir(parents=True, exist_ok=True)
 for folder in ["pets", "fonts"]:
     shutil.copytree(app / folder, out / folder, dirs_exist_ok=True)
-for name in ["icon.png", "example.json"]:
+for name in ["icon.png", "example.json", "play.js"]:
     shutil.copy(app / name, out)
 html = (app / "index.html").read_text()
 for path in [*app.glob("*.css"), *app.glob("*.js")]:

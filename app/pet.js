@@ -20,7 +20,7 @@
     set: on => { try { root.localStorage?.setItem("goalbook-pet", on ? "on" : "off"); } catch { /* private browsing */ } }
   };
 
-  /* ---------- The art: Fluent 3D renders by Microsoft (MIT, see pets/LICENSE.txt), facing right ---------- */
+  /* ---------- Local portraits rendered from the playroom models ---------- */
   const art = (kind, cls = "") => `<span class="pet-art pet-${kind} ${cls}" aria-hidden="true"><span class="pet-shadow"></span><img src="/pets/${kind}.webp" alt="" draggable="false"></span>`;
 
   /* ---------- What it knows about the day ---------- */
@@ -65,6 +65,15 @@
   }
 
   /* ---------- Markup: the card (Voyage page and the pet's own panel) and the adoption card ---------- */
+  // Daily fullness is derived from meals eaten, never from unspent rewards.
+  function health(state) {
+    const n = fed(state);
+    const label = ["Hungry", "Still hungry", "Almost full", "Full"][n];
+    return `<div class="pet-health" data-meals="${n}"><span>♥ Health</span>
+      <span class="pet-track" role="meter" aria-label="Daily fullness" aria-valuemin="0" aria-valuemax="3" aria-valuenow="${n}" aria-valuetext="${label}, ${n} of 3 meals eaten">
+        ${[0,1,2].map(i => `<i class="${i < n ? 'filled' : ''}"></i>`).join("")}
+      </span><span>${label} · ${n}/3</span></div>`;
+  }
   function card(state, {floating = false} = {}) {
     const p = pet(state);
     if (!p) return adopt();
@@ -74,9 +83,10 @@
       `<div class="pet-card-head">${art(p.kind, `mood-${m.key}`)}<div><h2>${esc(p.name || k.label)}</h2><p class="pet-meta">${s.name} ${k.label.toLowerCase()} · ${esc(m.text)}</p>` +
       `<div class="bowls" role="img" aria-label="${f} of 3 meals eaten today${r ? `, ${r} ready` : ""}">${bowls}</div></div>` +
       (floating ? `<button class="round" type="button" data-pet-close aria-label="Close">${root.Views.icon("close")}</button>` : "") + `</div>` +
+      health(state) +
       `<h3 class="step">Today's 3 tasks <small>${f} of 3 meals eaten</small></h3><ol class="pet-tasks">${list.map(t => `<li class="${t.done ? "ok" : ""}"><span class="gs-check" aria-hidden="true">${t.done ? "✓" : ""}</span>` +
         `${t.done ? `<span>${esc(t.title)}</span>` : `<a href="${t.link}">${esc(t.title)}</a>`}<span class="sr-only">${t.done ? "Done" : "Not yet"}</span></li>`).join("")}</ol>` +
-      `<div class="pet-actions"><button class="button ${r ? "primary" : ""}" type="button" data-pet-feed data-k="pet-feed${floating ? "-f" : ""}" ${r ? "" : "disabled"}>${r ? `Feed ${esc(p.name || "")} ${k.foodName} ${k.food}` : f >= 3 ? "All fed today ♥" : "Do a task to earn a meal"}</button>` +
+      `<div class="pet-actions"><button class="toy-open" type="button" data-play>Play in 3D</button><button class="button ${r ? "primary" : ""}" type="button" data-pet-feed data-k="pet-feed${floating ? "-f" : ""}" ${r ? "" : "disabled"}>${r ? `Feed ${esc(p.name || "")} ${k.foodName} ${k.food}` : f >= 3 ? "All fed today ♥" : "Do a task to earn a meal"}</button>` +
       `<button class="link" type="button" data-pet-change data-k="pet-change${floating ? "-f" : ""}">Rename or change pet</button></div>` +
       (s.next ? `<p class="hint">${s.next - meals(state)} more meals until ${esc(p.name || "your pet")} is ${s.name === "Baby" ? "young" : "grown"}.</p>` : "") + `</section>`;
   }
@@ -87,7 +97,7 @@
       `<form data-pet-form><fieldset class="pet-kinds"><legend class="sr-only">Choose a pet</legend>${Object.entries(KINDS).map(([key, k]) =>
         `<label class="pet-kind"><input type="radio" name="pet-kind" value="${key}" ${key === kind ? "checked" : ""}>${art(key)}<b>${k.label}</b></label>`).join("")}</fieldset>` +
       `<div class="pet-name-row"><label class="sr-only" for="pet-name">Name</label><input id="pet-name" maxlength="30" autocomplete="off" data-k="pet-name" value="${esc(current?.name || "")}" placeholder="Name, e.g. ${esc(KINDS[kind].names[0])}">` +
-      `${current ? `<button class="button" type="button" data-pet-cancel>Cancel</button>` : ""}<button class="button primary" type="submit">${current ? "Save" : "Adopt"}</button></div></form></section>`;
+      `${current ? `<button class="button" type="button" data-pet-cancel>Cancel</button>` : ""}<button class="button primary" type="submit">${current ? "Save" : "Adopt"}</button></div><button type="button" class="toy-open" data-play>Meet in 3D</button></form></section>`;
   }
 
   /* ---------- The one on the screen ---------- */
@@ -123,8 +133,8 @@
   }
   function next() {
     const m = mood(state)?.key;
-    if (night() || (m === "hungry" && Math.random() < .5)) return setMode("sleep", 12 + Math.random() * 20);
     if (reduced()) return setMode("idle", 30);
+    if (night() || (m === "hungry" && Math.random() < .5)) return setMode("sleep", 12 + Math.random() * 20);
     const roll = Math.random();
     if (roll < .55) return setMode("walk", 30);
     if (roll < .9) return setMode("idle", 2 + Math.random() * 5);
@@ -144,6 +154,10 @@
   function frame(now) {
     raf = 0;
     if (!el?.isConnected || !state || !pet(state) || !pref.get()) return;
+    if (document.getElementById("toy-room")) {
+      raf = requestAnimationFrame(frame);
+      return;
+    }
     const dt = Math.min(.1, (now - (last || now)) / 1000);
     last = now;
     if (walk.mode === "walk") {
@@ -173,7 +187,7 @@
       const b = bounds();
       walk.x = b.min + (b.max - b.min) * .3;
       // A new friend says hello by running around, even at night.
-      setMode("walk", 30);
+      if (reduced()) setMode("idle", 30); else setMode("walk", 30);
     }
     paint();
     if (!raf) { last = 0; raf = requestAnimationFrame(frame); }
@@ -204,5 +218,5 @@
   function cheer() { setMode("happy", 1.2); }
   const spot = () => el?.getBoundingClientRect();
 
-  root.Pet = {KINDS, art, card, adopt, tasks, earned, fed, ready, meals, fullDays, fullRun, mood, stage, sync, eat, cheer, spot, pref, today};
+  root.Pet = {KINDS, art, health, card, adopt, tasks, earned, fed, ready, meals, fullDays, fullRun, mood, stage, sync, eat, cheer, spot, pref, today};
 })(globalThis);
