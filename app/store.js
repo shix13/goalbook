@@ -282,7 +282,7 @@
     }
 
     /* Import, restore and undo of either: replaces everything after taking a snapshot on disk. */
-    async replace(next) {
+    async replace(next, expectedRevision) {
       clearTimeout(this.timer);
       this.replacing = true;
       try {
@@ -293,6 +293,8 @@
           return null;
         }
         await this.pull();
+        if (expectedRevision !== undefined && (this.revision !== expectedRevision || this.dirty))
+          throw new Error("Your plan changed. Check it and try again.");
         const previous = clone(this.state);
         let revision = this.revision;
         // Save pending edits first so the snapshot contains them.

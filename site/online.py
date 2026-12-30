@@ -28,11 +28,12 @@ def version(name):
     return name + "?v=" + hashlib.sha256((out / name).read_bytes()).hexdigest()[:12]
 
 
+shutil.copy("site/backup.js", out)
 entry = out / "app.js"
 entry.write_text(entry.read_text().replace('"./play.js"', f'"./{version("play.js")}"'))
 online = Path("site/online.js").read_text().replace('"app.js"', f'"{version("app.js")}"')
-(out / "online.js").write_text(online)
-for name in ("online.js", "pet.js", "pet.css"):
+(out / "online.js").write_text(online.replace('./backup.js', './' + version('backup.js')))
+for name in ("online.js", "pet.js", "pet.css", "store.js", "style.css"):
     html = html.replace(f'"{name}"', f'"{version(name)}"')
 (out / "index.html").write_text(html)
 config = json.loads(os.environ.get("GOALBOOK_FIREBASE") or "null")

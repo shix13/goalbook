@@ -1,3 +1,4 @@
+import {restorePlan} from "./backup.js";
 import config from "./config.js";
 
 const $ = id => document.getElementById(id);
@@ -8,7 +9,7 @@ const error = message => { $("error").textContent = message; };
 function next(current, edit) {
   if ((current?.revision ?? 0) !== edit.revision) return;
   const {saves} = current ? JSON.parse(current.payload) : {saves: []};
-  const payload = JSON.stringify({state: edit.state, saves: [...saves.slice(-15), edit.save]});
+  const payload = JSON.stringify({state: edit.state, saves: edit.save ? [...saves.slice(-15), edit.save] : saves});
   if (payload.length > 1000000) throw new RangeError("The plan is full. Shorten some entries and try again.");
   return {revision: edit.revision + 1, payload};
 }
@@ -36,7 +37,7 @@ async function openPlan(plan) {
     try {
       if (options.body) {
         const saved = await plan.write(JSON.parse(options.body));
-        return saved ? Response.json({revision:saved.revision}) : Response.json({}, {status:409});
+        return saved ? Response.json({revision:saved.revision}) : Response.json({error:"Plan changed. Review the latest version and try again."}, {status:409});
       }
       const record = await plan.read();
       const data = record ? JSON.parse(record.payload) : {state:initial, saves:[]};
@@ -46,6 +47,7 @@ async function openPlan(plan) {
       throw e;
     }
   };
+  plan.restorePlan = restorePlan;
   window.Online = plan;
   $("gate").hidden = true;
   document.documentElement.classList.remove("pin-locked");

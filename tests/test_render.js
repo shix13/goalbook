@@ -396,6 +396,14 @@ for (const view of ['money', 'month', 'journal']) {
 }
 
 (async () => {
+  const {restorePlan} = await import('../site/backup.js');
+  const current = {...copy(seed), goals: [], pet: {kind: 'cat', name: 'Teddy'}, notes: {'01': 'Keep me'}};
+  assert.deepEqual(restorePlan({state: seed}, current, true), {...current, goals: seed.goals});
+  assert.deepEqual(restorePlan(seed, current, false), seed);
+  assert.throws(() => restorePlan({...seed, year: 2028}, current, true));
+  assert.throws(() => restorePlan({...seed, goals: [seed.goals[0], seed.goals[0]]}, current, true));
+  assert.throws(() => restorePlan({...seed, pet: {kind: 'unknown'}}, current, false));
+  assert.throws(() => restorePlan({...seed, notes: null}, current, false));
   let disk = {revision: 0, state: copy(seed)};
   const fetcher = async (url, options) => {
     if (options.body) {
@@ -413,5 +421,7 @@ for (const view of ['money', 'month', 'journal']) {
   b.update(s => { s.goals[1].done = true; }); await b.save();
   await new Promise(done => setTimeout(done, 80));
   assert.ok(disk.state.goals[0].done && disk.state.goals[1].done);
-  console.log('PASS: views, escaping, amounts, dates, counters, merge and two-tab autosave.');
+  await assert.rejects(a.replace(current, 0), /plan changed/);
+  assert.equal(disk.state.goals.length, seed.goals.length);
+  console.log('PASS: online backups, views, escaping, amounts, dates, counters, merge and two-tab autosave.');
 })().catch(error => { console.error(error); process.exit(1); });

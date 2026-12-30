@@ -874,10 +874,15 @@
   async function openBackup() {
     setMenu(false);
     hideToast();
-    const list = $("snapshots");
-    list.innerHTML = "<li>Loading…</li>";
     $("backup-dialog").showModal();
     $("purge-box").hidden = true;
+    if (online) {
+      $("backup-location").textContent = "Current plan · " + online.label;
+      $("goals-only").checked = true;
+      return;
+    }
+    const list = $("snapshots");
+    list.innerHTML = "<li>Loading…</li>";
     showRemovedPhotos();
     try {
       const {backups} = await store.request("/api/backups");
@@ -895,17 +900,28 @@
       throw new Error(store.years.includes(year) ? `that is a ${year} backup, so switch to ${year} first` : `that is a ${year} backup, and ${year} hasn't been started here yet`);
     }
     const fine = next.goals.filter(g => g?.done === true).length;
-    confirmAction({title: "Replace your plan?", yes: "Replace plan",
-      text: `${source} has ${C.plural(next.goals.length, "goal")} with ${fine} completed. It will replace your ${year} plan, and a snapshot of the current one is saved first.` +
-        (Object.values(next.photos || {}).some(list => list?.length) ? " This kind of file lists photos but doesn't contain them, so photos not already on this computer will be missing." : "")},
+    const goalsOnly = online && $("goals-only").checked;
+    const target = goalsOnly ? "goals" : "plan";
+    const revision = online ? store.revision : undefined;
+    const warning = online
+      ? `This replaces your 2027 ${target} in ${online.label}. ${goalsOnly ? "All other plan data stays as it is. " : ""}Your browser will download a private copy of the current plan first.`
+      : `It will replace your ${year} plan, and a snapshot of the current one is saved first.` +
+        (Object.values(next.photos || {}).some(list => list?.length) ? " This kind of file lists photos but doesn't contain them, so photos not already on this computer will be missing." : "");
+    confirmAction({title: `Replace your ${target}?`, yes: `Replace ${target}`,
+      text: `${source} has ${C.plural(next.goals.length, "goal")} with ${fine} completed. ${warning}`},
     async () => {
-      const previous = await store.replace(next);
+      if (online) {
+        if (store.unsettled || store.revision !== revision) throw new Error("Your plan changed. Wait for it to save and try again.");
+        exportJSON("before-import");
+      }
+      const previous = await store.replace(next, revision);
+      const restoredRevision = online ? store.revision : undefined;
       if (recovering) { location.reload(); return; }
       $("confirm-dialog").close();
       $("backup-dialog").close();
-      toast("Plan restored", async () => {
-        try { await store.replace(previous); toast("Back to how it was"); }
-        catch (error) { toast(`Undo failed: ${error.message}. Use the newest snapshot instead.`); }
+      toast(online ? "Restored and saved in " + online.label : "Plan restored", async () => {
+        try { await store.replace(previous, restoredRevision); toast("Back to how it was"); }
+        catch (error) { toast(`Undo failed: ${error.message}. ${online ? "Use your downloaded backup." : "Use the newest snapshot instead."}`); }
       });
       replaceUndo = true;
     });
@@ -938,13 +954,19 @@
     const button = event.currentTarget;
     if (!pendingImport) return;
     button.disabled = true;
+    const dialog = $("confirm-dialog"), cancel = dialog.querySelector("[data-close]");
+    cancel.disabled = true;
+    dialog.oncancel = e => e.preventDefault();
     try {
       await pendingImport();
       pendingImport = null;
     } catch (error) {
       $("confirm-dialog").close();
       toast(`That didn't work: ${error.message}`);
-    } finally { button.disabled = false; }
+    } finally {
+      button.disabled = cancel.disabled = false;
+      dialog.oncancel = null;
+    }
   });
 
   $("import-button").addEventListener("click", () => $("import-data").click());
@@ -953,16 +975,22 @@
     event.target.value = "";
     if (!file) return;
     try {
-      if (/\.(zip|goalbook)$/i.test(file.name) || file.type === "application/zip") {
+      if (online && !/\.json$/i.test(file.name)) throw new Error("Choose a .json backup. Open archives on desktop.");
+      if (/\.(zip|goalbook)$/i.test(file.name) || (!online && file.type === "application/zip")) {
         toast("Checking the backup…");
         askRestore(await store.upload("/api/unpack", file, "application/zip"), `“${file.name}”`);
         return;
       }
       if (file.size > 8000000) throw new Error("the file is too large");
       let data;
-      try { data = JSON.parse((await file.text()).replace(/^﻿/, "")); }
-      catch { throw new Error("the file is not valid JSON"); }
-      askReplace(data?.state || data, `“${file.name}”`); // also accepts a raw tracker.json
+      try {
+        data = JSON.parse((await file.text()).replace(/^\uFEFF/, ""), (key, value) => {
+          if (["__proto__", "prototype", "constructor"].includes(key)) throw new Error("Invalid backup key.");
+          return value;
+        });
+      } catch { throw new Error("Choose a valid JSON backup."); }
+      const plan = online ? online.restorePlan(data, store.state, $("goals-only").checked) : data?.state || data;
+      askReplace(plan, `“${file.name}”`);
     } catch (error) { toast(`Import failed: ${error.message}`); }
   });
 
@@ -974,8 +1002,14 @@
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
 
+  function exportJSON(label) {
+    const file = new Blob([JSON.stringify(store.state, null, 2)], {type: "application/json"});
+    download(file, `Goalbook-${store.year}-${label}-${new Date().toISOString().replace(/[:.]/g, "-")}.json`);
+  }
+
   $("export-data").addEventListener("click", async () => {
     try {
+      if (online) return exportJSON("backup");
       // The server packs what is on disk, so pending edits have to land first.
       for (let i = 0; i < 50 && (store.unsettled || store.busy); i++) {
         await store.save();
@@ -1515,7 +1549,9 @@
       // These files can be newer than a server that was started before an update.
       if (online) {
         online.refresh = () => store.refresh();
-        $("backup-button").hidden = $("phone-button").hidden = true;
+        $("desktop-backup").hidden = $("desktop-snapshots").hidden = $("phone-button").hidden = true;
+        $("online-backup").hidden = false;
+        $("import-data").accept = ".json,application/json";
         const exit = $("lock-button");
         exit.hidden = false;
         exit.title = exit.querySelector("span").textContent = online.cloud ? "Sign out" : "Exit";

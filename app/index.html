@@ -195,16 +195,26 @@
 
 <dialog id="backup-dialog" aria-labelledby="backup-title">
   <div class="dialog-head"><h2 id="backup-title">Backup and restore</h2><button type="button" class="round" data-close data-icon="close" aria-label="Close"></button></div>
-  <p>Everything is stored on this computer. Export a copy now and then, and keep it off this computer. One file holds every year, every journal photo and every thankful video.</p>
-  <p class="hint">Exports are unencrypted. Keep them private. On macOS, use vault.py --seal from the source folder to protect a copy. Your PIN cannot recover a lost vault passphrase.</p>
+  <div id="online-backup" hidden>
+    <p id="backup-location"></p>
+    <p class="hint">Export your 2027 plan as a private, unencrypted JSON file. It includes your journal and finances. Photos and videos stay on desktop.</p>
+    <label><input type="checkbox" id="goals-only" checked> Restore goals only</label>
+    <p class="hint">Keep your current companion, journal, finances, daily check-ins and settings. Uncheck to replace the entire plan.</p>
+  </div>
+  <div id="desktop-backup">
+    <p>Everything is stored on this computer. Export a copy now and then, and keep it off this computer. One file holds every year, every journal photo and every thankful video.</p>
+    <p class="hint">Exports are unencrypted. Keep them private. On macOS, use vault.py --seal from the source folder to protect a copy. Your PIN cannot recover a lost vault passphrase.</p>
+  </div>
   <div class="backup-actions">
     <button id="export-data" type="button" class="button primary">Export backup</button>
     <button id="import-button" type="button" class="button">Import backup</button>
     <input type="file" id="import-data" accept=".goalbook,.json,.zip,application/json,application/zip" hidden>
   </div>
-  <h3>Automatic snapshots</h3>
-  <p class="hint">One on each day you make changes, before every import, restore or update, and when a phone edits. They don't hold photos or videos.</p>
-  <ul id="snapshots" class="snapshots"></ul>
+  <div id="desktop-snapshots">
+    <h3>Automatic snapshots</h3>
+    <p class="hint">One on each day you make changes, before every import, restore or update, and when a phone edits. They don't hold photos or videos.</p>
+    <ul id="snapshots" class="snapshots"></ul>
+  </div>
   <div id="purge-box" class="purge" hidden>
     <h3>Removed photos and videos</h3>
     <p class="hint" id="purge-text"></p>
