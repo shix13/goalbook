@@ -10,6 +10,8 @@ Turn annual goals into monthly actions and weekly habits. Goalbook runs on your 
 
 The 2027 web planner works without installing anything. Browser-only plans stay in that browser profile and are lost if you clear site data. Anyone using the profile can open them. Open **Settings → Backup and restore** to export a private JSON file or import a 2027 plan. Sign in first to save it to Firebase. **Restore goals only** keeps the rest of your plan. Clear it for a full plan replacement. Media and .goalbook archives require the desktop app. [Firebase setup for maintainers](docs/online.md).
 
+**Desktop sync is available from source.** On the 2027 plan, open **Settings → Firebase sync → Continue with Google**. Check the email and goal counts before choosing **Use cloud plan**. Goalbook saves a local snapshot before replacing your desktop plan. An empty account offers **Upload desktop plan**. Keep the desktop tab unlocked and check Settings for **Firebase synced**. After a lock or reload, sign in again and choose **Resume sync** to merge offline edits. [Sync details and privacy](docs/online.md#desktop-sync).
+
 In the web planner and current source, select **Adopt a pet → Meet in 3D** to try the four companions. Once adopted, tap your pet and choose **Play in 3D**. Drag to turn, zoom, or tap to pet. Each daily task earns one meal. Feeding fills one segment of the daily health bar. Playing never spends a meal. The 3D view requires WebGL.
 
 ## [Download Goalbook](https://shix13.github.io/goalbook/#download)

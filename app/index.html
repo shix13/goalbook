@@ -32,6 +32,7 @@
 <script defer src="/accounts.js"></script>
 <script defer src="/pet.js"></script>
 <script defer src="/calendar.js"></script>
+<script defer src="/sync.js"></script>
 <script defer src="/app.js"></script>
 </head>
 <body>
@@ -86,6 +87,7 @@
             <button id="sound-button" class="toggle" type="button" role="switch" aria-checked="true" data-icon="sound"><span>Sounds</span><i class="knob" aria-hidden="true"></i></button>
           </div>
           <button id="pin-button" type="button" data-icon="lock" hidden><span>PIN and auto-lock</span></button>
+          <button id="sync-button" type="button" data-icon="cloud" hidden><span>Firebase sync</span></button>
           <button id="backup-button" type="button" data-icon="shield"><span>Backup and restore</span></button>
           <button id="phone-button" type="button" data-icon="phone"><span>Phone access</span></button>
         </div>
@@ -191,6 +193,18 @@
     <p class="pin-error" id="pin-error" role="alert"></p>
     <div class="dialog-actions"><button class="button" type="button" data-close>Cancel</button><button class="button primary" id="pin-save" type="submit">Save</button></div>
   </form>
+</dialog>
+
+<dialog id="sync-dialog" aria-labelledby="sync-title">
+  <div class="dialog-head"><h2 id="sync-title">Firebase sync</h2><button class="round" type="button" data-close data-icon="close" aria-label="Close"></button></div>
+  <p id="sync-status" role="status"></p>
+  <p class="hint">Sync your 2027 goals, progress, journal, finances, settings and companion. Photos, videos and your PIN stay on this computer. Firebase project administrators can read synced data.</p>
+  <div id="sync-login"></div>
+  <p class="hint">Keep this tab unlocked to sync. Local edits made offline will sync when you reconnect with the same account.</p>
+  <div class="dialog-actions">
+    <button type="button" id="sync-stop" class="button">Disconnect</button>
+    <button type="button" id="sync-start" class="button primary" hidden>Connect</button>
+  </div>
 </dialog>
 
 <dialog id="backup-dialog" aria-labelledby="backup-title">

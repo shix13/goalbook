@@ -42,6 +42,26 @@ class Integration(unittest.TestCase):
                 return res.status,res.read(),dict(res.headers)
         except urllib.error.HTTPError as e:
             return e.code,e.read(),dict(e.headers)
+    def test_sync_checkpoint(self):
+        read = {"year":2027, "read":True}
+        self.assertEqual(self.req("/api/sync", read, {"X-Goal-Key":"invalid"})[0], 401)
+        self.assertEqual(self.req("/api/sync", dict(read, year=2028))[0], 403)
+        self.assertEqual(json.loads(self.req("/api/sync", read)[1]), {})
+        current = json.loads(self.req("/api/state")[1])
+        state = current["state"]
+        state["goals"][0]["done"] = True
+        update = dict(year=2027, uid="account", base=state, state=state, revision=current["revision"])
+        self.assertEqual(self.req("/api/sync", dict(update, revision=-1))[0], 409)
+        self.assertEqual(self.req("/api/sync", dict(update, state={}))[0], 400)
+        self.assertEqual(self.req("/api/sync", update)[0], 200)
+        self.assertEqual(self.req("/api/sync", update)[0], 409)
+        self.stop()
+        self.start()
+        checkpoint = json.loads(self.req("/api/sync", read)[1])
+        self.assertEqual(checkpoint["uid"], "account")
+        self.assertTrue(checkpoint["base"]["goals"][0]["done"])
+        self.assertTrue(json.loads(self.req("/api/state")[1])["state"]["goals"][0]["done"])
+
     def test_round_trip_and_security(self):
         status, raw, h=self.req("/")
         self.assertEqual(status,200)

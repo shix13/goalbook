@@ -250,7 +250,7 @@
       if (latest.years) this.years = latest.years;
       root.Core.setCarried(latest.carried || null);
       this.state = merge(this.base, this.state, latest.state, {twins: this.twins});
-      this.base = latest.state;
+      this.base = clone(latest.state);
       if (!this.dirty) this.twins = false; // nothing from the old draft is left to doubt
       this.revision = latest.revision;
       if (changed) this.onChange();

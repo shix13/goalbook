@@ -8,6 +8,23 @@ const copy = x => JSON.parse(JSON.stringify(x));
 const boxes = html => (html.match(/data-check=/g) || []).length;
 const render = (view, period = '2027', filter = 'all', state = seed) => V[view]({state, period, filter, years: {years: [2027]}, cal: C.calendar(new Date(2027, 0, 5)), time: 'day'});
 
+context.window = context;
+context.URL = URL;
+vm.runInContext(fs.readFileSync(path.join(app, 'sync.js'), 'utf8'), context);
+{
+  const {reconcile} = context.DesktopSync;
+  const local = copy(seed), remote = copy(seed);
+  local.goals[0].done = true;
+  remote.goals[1].done = true;
+  const record = {payload: JSON.stringify({state: remote, saves:['sent']})};
+  assert.deepEqual(copy(reconcile({}, 'account', local, record)), remote);
+  const previous = {uid:'account', base:seed};
+  const merged = reconcile(previous, 'account', local, record);
+  assert.ok(merged.goals[0].done && merged.goals[1].done);
+  assert.deepEqual(copy(reconcile({...previous, pending:local, save:'sent'}, 'account', local, record)), remote);
+  assert.deepEqual(copy(reconcile(previous, 'other', local, record)), remote);
+}
+
 assert.equal(boxes(render('annual')), 16);
 assert.match(render('quarter', '2'), /Growth &amp; execution/);
 assert.equal(boxes(render('quarter', '2')), 5);
@@ -423,5 +440,11 @@ for (const view of ['money', 'month', 'journal']) {
   assert.ok(disk.state.goals[0].done && disk.state.goals[1].done);
   await assert.rejects(a.replace(current, 0), /plan changed/);
   assert.equal(disk.state.goals.length, seed.goals.length);
+  disk.state.goals.push({...disk.state.goals[0], id:'incoming', done:false});
+  disk.revision++;
+  await a.refresh();
+  a.update(s => { s.goals.find(g => g.id === 'incoming').done = true; });
+  await a.save();
+  assert.ok(disk.state.goals.find(g => g.id === 'incoming').done, 'edits to an incoming goal must reach disk');
   console.log('PASS: online backups, views, escaping, amounts, dates, counters, merge and two-tab autosave.');
 })().catch(error => { console.error(error); process.exit(1); });

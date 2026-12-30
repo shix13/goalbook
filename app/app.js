@@ -67,7 +67,9 @@
     STATUS_HELP.saving = "Saving your changes. Keep this tab open.";
     STATUS_HELP.offline = "Keep this tab open until your changes are saved.";
   }
+  let desktopSync;
   function setStatus(kind, message) {
+    if (kind === "saved") desktopSync?.changed();
     if (locked) return; // the page these update has been cleared
     const el = $("save-status");
     if (kind === "saved" && document.querySelector('[data-money][aria-invalid="true"]')) kind = "invalid";
@@ -112,6 +114,7 @@
   async function lockApp({everywhere = false} = {}) {
     if (locked) return;
     locked = true;
+    desktopSync?.stop();
     Pin.drop(); // first, so a reload from here on asks for the PIN
     document.documentElement.classList.remove("covered"); // it would hide the PIN box on a phone
     for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
@@ -1568,7 +1571,12 @@
       }
       // These tools exist on the laptop only.
       if (!online) {
-        if (store.device === "laptop") PhoneAccess.start(tools);
+        if (store.device === "laptop") {
+          PhoneAccess.start(tools);
+          if (store.year === 2027 && location.origin === "http://127.0.0.1:18727") {
+            desktopSync = DesktopSync.start(store, toast, setMenu);
+          }
+        }
         else guardPhone();
       }
       route();

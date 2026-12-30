@@ -14,7 +14,7 @@ for name in ["icon.png", "example.json", "play.js"]:
     shutil.copy(app / name, out)
 html = (app / "index.html").read_text()
 for path in [*app.glob("*.css"), *app.glob("*.js")]:
-    if path.name in {"pin.js", "phone-access.js", "videos.js"}:
+    if path.name in {"pin.js", "phone-access.js", "videos.js", "sync.js"}:
         html = html.replace(f'<script defer src="/{path.name}"></script>', '')
     elif f'"/{path.name}"' in html:
         text = path.read_text().replace("url(/fonts/", "url(fonts/")
@@ -32,7 +32,12 @@ shutil.copy("site/backup.js", out)
 entry = out / "app.js"
 entry.write_text(entry.read_text().replace('"./play.js"', f'"./{version("play.js")}"'))
 online = Path("site/online.js").read_text().replace('"app.js"', f'"{version("app.js")}"')
-(out / "online.js").write_text(online.replace('./backup.js', './' + version('backup.js')))
+shutil.copy("site/firebase.js", out)
+for name, source in [("online.js", online), ("connect.js", Path("site/connect.js").read_text())]:
+    for dependency in ("backup.js", "firebase.js"):
+        source = source.replace("./" + dependency, "./" + version(dependency))
+    (out / name).write_text(source)
+(out / "connect.html").write_text(Path("site/connect.html").read_text().replace('src="connect.js"', f'src="{version("connect.js")}"'))
 for name in ("online.js", "pet.js", "pet.css", "store.js", "style.css"):
     html = html.replace(f'"{name}"', f'"{version(name)}"')
 (out / "index.html").write_text(html)

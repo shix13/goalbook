@@ -1,18 +1,10 @@
+import {prepare, next} from "./firebase.js";
 import {restorePlan} from "./backup.js";
 import config from "./config.js";
 
 const $ = id => document.getElementById(id);
 const localKey = "goalbook-online-2027";
-const sdk = "https://www.gstatic.com/firebasejs/13.5.1/";
 const error = message => { $("error").textContent = message; };
-
-function next(current, edit) {
-  if ((current?.revision ?? 0) !== edit.revision) return;
-  const {saves} = current ? JSON.parse(current.payload) : {saves: []};
-  const payload = JSON.stringify({state: edit.state, saves: edit.save ? [...saves.slice(-15), edit.save] : saves});
-  if (payload.length > 1000000) throw new RangeError("The plan is full. Shorten some entries and try again.");
-  return {revision: edit.revision + 1, payload};
-}
 
 const guest = {
   label: "this browser",
@@ -68,37 +60,15 @@ if (config) {
   $("cloud").hidden = false;
   $("google").disabled = true;
   try {
-    const [app, login, db] = await Promise.all(["app","auth","database"].map(name => import(sdk + "firebase-" + name + ".js")));
-    const firebase = app.initializeApp(config);
-    const auth = login.initializeAuth(firebase, {persistence:login.inMemoryPersistence, popupRedirectResolver:login.browserPopupRedirectResolver});
-    const database = db.getDatabase(firebase);
+    const signIn = await prepare(config);
     $("google").disabled = false;
     $("google").onclick = async () => {
       $("guest").disabled = $("google").disabled = true;
       error("");
       try {
-        const {user} = await login.signInWithPopup(auth, new login.GoogleAuthProvider());
-        const ref = db.ref(database, "plans/" + user.uid);
-        let current;
-        // Keep the transaction's starting snapshot current without polling the server.
-        await new Promise((resolve, reject) => db.onValue(ref, snapshot => {
-          current = snapshot.val();
-          resolve();
-          window.Online?.refresh?.();
-        }, reject));
-        await openPlan({
-          cloud: true,
-          label: "Firebase for " + user.email,
-          read: () => current,
-          async write(edit) {
-            const result = await db.runTransaction(ref, value => next(value, edit), {applyLocally:false});
-            current = result.snapshot.val();
-            return result.committed ? current : null;
-          },
-          async leave() { await login.signOut(auth); location.reload(); }
-        });
+        const plan = await signIn(() => window.Online?.refresh?.(), () => error("Cloud access ended. Reload to sign in again."));
+        await openPlan(plan);
       } catch {
-        await login.signOut(auth);
         error("Couldn’t open your cloud plan. Allow pop-ups, check your connection and try again.");
         $("guest").disabled = $("google").disabled = false;
       }

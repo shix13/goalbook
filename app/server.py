@@ -42,7 +42,7 @@ MOST_GOALS, MOST_PHOTOS, MOST_EVENTS, LONGEST_NOTE = 9000, 300, 3000, 500000
 MONTHS = {"%02d" % n for n in range(1, 13)}
 TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
          ".js": "text/javascript; charset=utf-8", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2"}
-FILES = ["index.html", "style.css", "core.js", "countries.js", "store.js", "art.js", "views.js", "memories.js", "years.js", "images.js", "pin.js", "pin.css", "videos.js", "phone-access.js", "vendor/qrcode.js", "extras.css", "rewards.js", "rewards.css", "tips.js", "week.js", "week.css", "accounts.js", "pet.js", "play.js", "pets/three.module.min.js", "pet.css", "calendar.js", "calendar.css", "pets/dog.webp", "pets/cat.webp", "pets/bird.webp", "pets/lizard.webp", "app.js", "icon.png",
+FILES = ["index.html", "style.css", "core.js", "countries.js", "store.js", "sync.js", "art.js", "views.js", "memories.js", "years.js", "images.js", "pin.js", "pin.css", "videos.js", "phone-access.js", "vendor/qrcode.js", "extras.css", "rewards.js", "rewards.css", "tips.js", "week.js", "week.css", "accounts.js", "pet.js", "play.js", "pets/three.module.min.js", "pet.css", "calendar.js", "calendar.css", "pets/dog.webp", "pets/cat.webp", "pets/bird.webp", "pets/lizard.webp", "app.js", "icon.png",
          "fonts/body.woff2", "fonts/body-ext.woff2", "fonts/display.woff2", "fonts/display-ext.woff2"]
 ASSETS = {"/" + name: name for name in FILES}
 ASSETS["/"] = "index.html"
@@ -552,6 +552,37 @@ class Store:
             self.sessions.add(session)
         return revision
 
+    def sync(self, body):
+        """Keep the last shared plan beside the private library, never in exports or browser storage."""
+        path = self.path.with_name("cloud-sync.json")
+        with self.lock:
+            previous = parse_json(path.read_bytes()) if path.exists() else {}
+            if body.get("read") is True:
+                return 200, previous
+            if self.problem or body.get("generation") != previous.get("generation"):
+                return 409, {"error": "Another tab updated sync. Reconnect in one tab."}
+            if body.get("revision") != self.revision:
+                return 409, {"error": "Desktop changed", "retry": True}
+            uid, save = body.get("uid"), body.get("save")
+            if not isinstance(uid, str) or not 1 <= len(uid) <= 128:
+                raise ValueError("Invalid sync account")
+            if save is not None and not (isinstance(save, str) and re.fullmatch(r"[a-zA-Z0-9-]{1,64}", save)):
+                raise ValueError("Invalid sync save")
+            base = body.get("base")
+            if base is not None:
+                base = self.own(validate(base))
+            state = self.own(validate(body.get("state")))
+            state.pop("photos", None)
+            entry = {"uid": uid, "base": base, "generation": secrets.token_hex(16)}
+            if save:
+                entry.update(save=save, pending=dict(state))
+            if "photos" in self.state:
+                state["photos"] = self.state["photos"]
+            if state != self.state:
+                self.commit(state, replacing=previous.get("uid") != uid)
+            disk.write(path, json.dumps(entry, ensure_ascii=False).encode("utf-8"))
+            return 200, {"generation": entry["generation"], "revision": self.revision}
+
     def dismiss(self):
         with self.lock:
             if self.notice.exists():
@@ -833,6 +864,7 @@ class Server(ThreadingHTTPServer):
 
 # path: (required content type, size limit)
 OTHER_POSTS = {
+    "/api/sync": ("application/json", MAX_BYTES),
     "/api/photo": ("image/jpeg", media.PHOTO_BYTES),
     "/api/unpack": ("application/zip", media.ARCHIVE_BYTES),
     "/api/restore": ("application/json", 2000),
@@ -872,7 +904,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Cross-Origin-Resource-Policy", "same-origin")
-        self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; media-src 'self' blob:; style-src 'self'; script-src 'self'; connect-src 'self'; font-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+        self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; media-src 'self' blob:; style-src 'self'; script-src 'self'; frame-src https://shix13.github.io/goalbook/app/connect.html; connect-src 'self'; font-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
         for name, value in extra:
             self.send_header(name, value)
         self.end_headers()
@@ -1266,6 +1298,10 @@ class Handler(BaseHTTPRequestHandler):
             body = parse_json(raw)
             if not isinstance(body, dict):
                 raise ValueError("Invalid request")
+            if path == "/api/sync":
+                if self.device != "laptop" or body.get("year") != years.FIRST:
+                    return self.json(403, {"error": "Sync is available on the 2027 desktop plan only"})
+                return self.json(*library.stores[years.FIRST].sync(body))
             if path == "/api/restore":
                 return self.json(200, {"years": library.restore(body.get("token"))})
             if path == "/api/photos/purge":

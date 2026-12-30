@@ -47,7 +47,7 @@ fi
 rm -rf "$STAGE" "$DEST/app.old"
 mkdir -p "$STAGE/fonts" "$STAGE/vendor" "$STAGE/pets"
 for NAME in server.py disk.py pin.py media.py videos.py years.py phone.py example.json icon.png launch.sh \
-  index.html style.css extras.css core.js countries.js store.js art.js views.js memories.js years.js images.js pin.js pin.css videos.js rewards.js rewards.css tips.js week.js week.css accounts.js pet.js play.js pets/three.module.min.js pet.css calendar.js calendar.css app.js \
+  index.html style.css extras.css core.js countries.js store.js sync.js art.js views.js memories.js years.js images.js pin.js pin.css videos.js rewards.js rewards.css tips.js week.js week.css accounts.js pet.js play.js pets/three.module.min.js pet.css calendar.js calendar.css app.js \
   phone.html phone.css phone.js phone-access.js vendor/qrcode.js vendor/LICENSE.txt pets/dog.webp pets/cat.webp pets/bird.webp pets/lizard.webp pets/LICENSE.txt \
   fonts/body.woff2 fonts/body-ext.woff2 fonts/display.woff2 fonts/display-ext.woff2 fonts/LICENSE.txt; do
   cp "$HERE/app/$NAME" "$STAGE/$NAME"
