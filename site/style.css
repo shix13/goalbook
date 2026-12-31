@@ -21,11 +21,16 @@ h1{font-size:clamp(58px,6.65vw,108px)}
 .intro p{margin:24px auto 29px;font-size:clamp(19px,1.5vw,23px);max-width:560px;line-height:1.42;letter-spacing:-.025em}
 .actions{flex-wrap:wrap}.actions .watch{justify-content:center}
 .actions::before{content:"";width:100%;order:1}.actions :nth-child(n+2){order:2}
-.actions,.tabs{justify-content:center;gap:27px}.actions{gap:9px 27px}
+.actions,.tabs{justify-content:center;gap:27px}.actions{gap:13px 27px}
 .button,.watch{gap:10px;font-weight:750;letter-spacing:-.02em}
 .button{padding:16px 26px;border-radius:36px;background:var(--ink);color:white;box-shadow:0 4px 0 #072c3224}
 .button svg{width:21px;height:21px;color:var(--gold)}
 .button:hover,.repo:hover{background:var(--green);color:white}
+.go{padding:21px 36px;font-size:1.3em;background:linear-gradient(#ffdc6b,#ffc42e);color:var(--ink);box-shadow:inset 0 2px 0 #fff8,0 6px 0 #c9860f,0 16px 30px #a8690047;transition:transform .15s,box-shadow .15s}
+.go span{transition:transform .15s}.go:hover{background:linear-gradient(#ffe384,#ffcd45);color:var(--ink);transform:translateY(-2px);box-shadow:inset 0 2px 0 #fff8,0 8px 0 #c9860f,0 22px 36px #a8690057}.go:hover span{transform:translateX(5px)}
+.go:active{transform:translateY(5px);box-shadow:inset 0 2px 0 #fff8,0 1px 0 #c9860f}
+.ghost{background:#fffc;color:var(--ink);box-shadow:inset 0 0 0 1.5px #16343f40}.ghost svg{color:var(--green)}
+@media(prefers-reduced-motion:reduce){.go,.go span{transition:none}}
 .play{display:grid;place-items:center;width:33px;height:33px;border:1.5px solid;border-radius:50%;font-size:12px;padding-left:2px}
 .watch small{font-weight:500;color:#345d60}
 .scene{position:absolute;bottom:0;width:100%;height:clamp(192px,14vw,235px)}
@@ -79,7 +84,7 @@ nav{display:none}
 header{height:76px}.brand{font-size:25px;gap:7px}.brand img{width:34px;height:34px}.repo{padding:6px 14px}
 .intro{padding:54px 17px 192px}.intro p{max-width:380px;font-size:18px;margin:22px auto}
 h1{font-size:clamp(45px,11.2vw,63px)}.sun{top:15%;width:37px;right:7%;box-shadow:0 0 0 10px #ffe58759,0 0 0 19px #ffe58740}
-.actions{gap:7px 15px;font-size:15px}.button{padding:14px 17px;gap:6px}.watch{gap:6px}.play{height:25px;width:25px;font-size:10px}.watch small{display:none}
+.actions{gap:11px 15px;font-size:15px}.button{padding:14px 17px;gap:6px}.go{padding:18px 26px;font-size:19px}.watch{gap:6px}.play{height:25px;width:25px;font-size:10px}.watch small{display:none}
 .scene{height:122px}.isle{width:34vw}.home{left:14%}.light{left:86%}.boat{width:60px;top:67%}.hills{height:68px}
 .gallery{padding-top:57px}.tabs button{font-size:14px;padding:10px 12px}.tabs{margin:22px auto}
 figure img,video{border-radius:10px}figcaption{font-size:15px;min-height:65px}
