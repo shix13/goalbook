@@ -15,9 +15,10 @@ import disk
 VIDEO_BYTES = 4_000_000_000
 CHUNK = 262144
 TYPES = {"mp4": "video/mp4", "mov": "video/mp4", "webm": "video/webm"}  # Chrome plays .mov only when called mp4
-NAME = re.compile(r"(20[0-9][0-9]-(?:0[1-9]|1[0-2]))\.(mp4|mov|webm)")
-KEY = re.compile(r"20[0-9][0-9]-(?:0[1-9]|1[0-2])")
-REMOVED = re.compile(r"(20[0-9][0-9]-(?:0[1-9]|1[0-2]))\.[0-9a-f]{16}\.(mp4|mov|webm)")
+SLOT = r"(?:0[1-9]|1[0-2]|(?:letter|reaction)20[0-9]{2})"
+KEY = re.compile(r"20[0-9]{2}-" + SLOT)
+NAME = re.compile(r"(" + KEY.pattern + r")\.(mp4|mov|webm)")
+REMOVED = re.compile(r"(" + KEY.pattern + r")\.[0-9a-f]{16}\.(mp4|mov|webm)")
 ENTRY = re.compile(r"videos/" + NAME.pattern)
 NOT_VIDEO = (b"heic", b"heix", b"mif1", b"msf1", b"avif", b"M4A ", b"M4B ")
 

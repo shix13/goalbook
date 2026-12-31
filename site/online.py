@@ -14,7 +14,7 @@ for name in ["icon.png", "example.json", "play.js"]:
     shutil.copy(app / name, out)
 html = (app / "index.html").read_text()
 for path in [*app.glob("*.css"), *app.glob("*.js")]:
-    if path.name in {"pin.js", "phone-access.js", "videos.js", "sync.js"}:
+    if path.name in {"pin.js", "phone-access.js", "sync.js"}:
         html = html.replace(f'<script defer src="/{path.name}"></script>', '')
     elif f'"/{path.name}"' in html:
         text = path.read_text().replace("url(/fonts/", "url(fonts/")
@@ -38,7 +38,7 @@ for name, source in [("online.js", online), ("connect.js", Path("site/connect.js
         source = source.replace("./" + dependency, "./" + version(dependency))
     (out / name).write_text(source)
 (out / "connect.html").write_text(Path("site/connect.html").read_text().replace('src="connect.js"', f'src="{version("connect.js")}"'))
-for name in ("online.js", "pet.js", "pet.css", "store.js", "style.css"):
+for name in ("online.js", "letters.js", "videos.js", "core.js", "views.js", "extras.css", "pet.js", "pet.css", "store.js", "style.css"):
     html = html.replace(f'"{name}"', f'"{version(name)}"')
 (out / "index.html").write_text(html)
 config = json.loads(os.environ.get("GOALBOOK_FIREBASE") or "null")

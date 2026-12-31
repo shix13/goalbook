@@ -1579,6 +1579,7 @@
         }
         else guardPhone();
       }
+      Letters.start(tools);
       route();
       welcome();
       if (loaded.recovered) {

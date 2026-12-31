@@ -498,6 +498,13 @@
     }
     if (remote.year) out.year = remote.year;
     if (local.settings || remote.settings) out.settings = fields(base.settings, local.settings, remote.settings);
+    if (local.letters || remote.letters) {
+      out.letters = {};
+      const combine = (b,l,r) => mergeText(b,l,r,{twins});
+      for (const year of new Set([...Object.keys(local.letters || {}), ...Object.keys(remote.letters || {})]))
+        out.letters[year] = fields(base.letters?.[year], local.letters?.[year], remote.letters?.[year],
+          {message: combine, reply: combine});
+    }
     if (local.photos || remote.photos) {
       out.photos = {};
       for (const month of new Set([...Object.keys(remote.photos || {}), ...Object.keys(local.photos || {})]))

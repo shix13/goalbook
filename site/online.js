@@ -41,6 +41,9 @@ async function openPlan(plan) {
   };
   plan.restorePlan = restorePlan;
   window.Online = plan;
+  // Online only supports video in the time capsule, not monthly desktop entries.
+  window.CapsuleVideos = window.Videos;
+  window.Videos = undefined;
   $("gate").hidden = true;
   document.documentElement.classList.remove("pin-locked");
   const script = document.createElement("script");

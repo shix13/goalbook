@@ -42,7 +42,7 @@ MOST_GOALS, MOST_PHOTOS, MOST_EVENTS, LONGEST_NOTE = 9000, 300, 3000, 500000
 MONTHS = {"%02d" % n for n in range(1, 13)}
 TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
          ".js": "text/javascript; charset=utf-8", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2"}
-FILES = ["index.html", "style.css", "core.js", "countries.js", "store.js", "sync.js", "art.js", "views.js", "memories.js", "years.js", "images.js", "pin.js", "pin.css", "videos.js", "phone-access.js", "vendor/qrcode.js", "extras.css", "rewards.js", "rewards.css", "tips.js", "week.js", "week.css", "accounts.js", "pet.js", "play.js", "pets/three.module.min.js", "pet.css", "calendar.js", "calendar.css", "pets/dog.webp", "pets/cat.webp", "pets/bird.webp", "pets/lizard.webp", "app.js", "icon.png",
+FILES = ["index.html", "style.css", "core.js", "countries.js", "store.js", "sync.js", "art.js", "views.js", "memories.js", "years.js", "images.js", "pin.js", "pin.css", "videos.js", "letters.js", "phone-access.js", "vendor/qrcode.js", "extras.css", "rewards.js", "rewards.css", "tips.js", "week.js", "week.css", "accounts.js", "pet.js", "play.js", "pets/three.module.min.js", "pet.css", "calendar.js", "calendar.css", "pets/dog.webp", "pets/cat.webp", "pets/bird.webp", "pets/lizard.webp", "app.js", "icon.png",
          "fonts/body.woff2", "fonts/body-ext.woff2", "fonts/display.woff2", "fonts/display-ext.woff2"]
 ASSETS = {"/" + name: name for name in FILES}
 ASSETS["/"] = "index.html"
@@ -303,6 +303,16 @@ def validate(state):
             if value is not None and (type(value) not in (int, float) or not -1e12 < value < 1e12):
                 raise ValueError("Invalid financial amount")
     clean = {"version": 1, "goals": goals, "notes": state["notes"], "finances": state["finances"]}
+    if "letters" in state:
+        letters = state["letters"]
+        if not isinstance(letters, dict) or any(
+                not re.fullmatch(r"20[0-9]{2}", key) or not isinstance(entry, dict)
+                or not set(entry) <= {"message", "reply", "sent"}
+                or type(entry.get("sent", False)) is not bool
+                or any(not isinstance(entry.get(k, ""), str) or len(entry.get(k, "")) > 10000
+                       for k in ("message", "reply")) for key, entry in letters.items()):
+            raise ValueError("Invalid letters")
+        clean["letters"] = letters
     if "settings" in state:
         settings = state["settings"]
         if not isinstance(settings, dict) or not set(settings).issubset(TARGETS | STARTING | PROFILE):
@@ -1129,7 +1139,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json(404, {"error": "Photo not found"})
             # Never cached: a copy in the browser would open without the PIN.
             return self.send_payload(200, raw, "image/jpeg")
-        clip = re.fullmatch(r"/videos/([0-9]{4}-[0-9]{2})", url.path)
+        clip = re.fullmatch(r"/videos/(" + videos.KEY.pattern + ")", url.path)
         if clip:
             values = parse_qs(url.query, True)
             shelf = library.photos.unsaved if "draft" in values else library.photos.videos
@@ -1182,7 +1192,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def video_key(self, year, month):
         store = self.server.library.stores.get(year) if type(year) is int else None
-        if store is None or not isinstance(month, str) or month not in MONTHS:
+        if store is None or not isinstance(month, str) or not re.fullmatch(videos.SLOT, month):
             raise ValueError("Choose a month")
         if store.state is None:
             raise ValueError("This year can't be opened right now")
@@ -1196,6 +1206,8 @@ class Handler(BaseHTTPRequestHandler):
             values = parse_qs(query)
             year = values.get("year", [""])[0]
             key = self.video_key(int(year) if re.fullmatch(r"[0-9]{4}", year) else None, values.get("month", [""])[0])
+            if not replace and key[5:] not in MONTHS:
+                raise ValueError("Choose a month")
             size = int(self.headers.get("Content-Length", "0"))
             photos = self.server.library.photos
             shelf = photos.unsaved if replace and "draft" in parse_qs(query, True) else photos.videos
@@ -1441,7 +1453,7 @@ class PhoneHandler(Handler):
             return self.json(200, answer)
         if scope == "full" and (url.path in ASSETS or
                                 url.path in ("/api/state", "/api/revision", "/api/pin") or
-                                re.fullmatch(r"/photos/[0-9a-f]{32}\.jpg|/videos/[0-9]{4}-[0-9]{2}", url.path)):
+                                re.fullmatch(r"/photos/[0-9a-f]{32}\.jpg|/videos/" + videos.KEY.pattern, url.path)):
             return super().do_GET()
         if scope == "photos" and url.path == "/api/phone/video":
             # Asked before uploading, so a big file isn't sent only to be refused.

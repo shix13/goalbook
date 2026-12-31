@@ -25,7 +25,10 @@ export function restorePlan(data, current, goalsOnly) {
   if (goalsOnly) return {...current, goals: plan.goals};
 
   const {notes, finances, settings = {}, events = [], accounts = {}, weeks = {}, daily = {}, pet} = plan;
-  if (!mapOf(notes, (v,k) => month(k) && text(v)) ||
+  const validLetter = (v,k) => /^20[0-9]{2}$/.test(k) && record(v) &&
+    Object.keys(v).every(field => field === "sent" ? typeof v.sent === "boolean" :
+      ["message","reply"].includes(field) && text(v[field]) && v[field].length <= 10000);
+  if (!mapOf(plan.letters ?? {}, validLetter) || !mapOf(notes, (v,k) => month(k) && text(v)) ||
       !mapOf(finances, (v,k) => month(k) && mapOf(v, amount)) ||
       !mapOf(settings, v => text(v) || amount(v) || typeof v === "boolean") ||
       ("currency" in settings && !/^[A-Z]{3}$/.test(settings.currency)) ||

@@ -29,7 +29,8 @@
     const dialog = $("video-dialog"), player = $("video-player");
     let month = null, screen = "", stream = null, recorder = null, timer = null, preview = null, attempt = 0, choosing = null;
     const uploading = new Set();
-    const name = m => MONTHS[Number(m) - 1];
+    const name = m => MONTHS[Number(m) - 1] || (m.startsWith("letter") ? m.slice(-4) + " self" : "Reaction to " + m.slice(-4));
+    const prompt = $("video-prompt").textContent;
 
     function release() {
       attempt++; // a camera that answers after this is switched straight off
@@ -93,8 +94,8 @@
       const keep = $("video-keep");
       if (keep) {
         const draft = next === "review" ? drafts.get(month) : null;
-        keep.href = draft ? preview : mediaUrl(`/videos/${store.year}-${month}?download=1`);
-        keep.download = draft ? `thankful-${store.year}-${month}.${draft.type.includes("mp4") ? "mp4" : "webm"}` : "";
+        keep.href = draft || store.localClip ? preview : mediaUrl(`/videos/${store.year}-${month}?download=1`);
+        keep.download = store.localClip ? `${month}.${draft?.type.includes("webm") ? "webm" : "mp4"}` : draft ? `thankful-${store.year}-${month}.${draft.type.includes("mp4") ? "mp4" : "webm"}` : "";
       }
       if (!dialog.contains(document.activeElement) || document.activeElement === document.body) {
         ($("video-actions").querySelector(".primary, .record") || dialog.querySelector("[data-close]")).focus();
@@ -108,8 +109,20 @@
       show("review", "Watch it back, or just save it. It doesn't have to be perfect.");
     }
 
-    function play() {
+    async function play() {
       clearPlayer();
+      if (store.localClip) {
+        const mine = ++attempt;
+        show("asking", "Opening video…");
+        const file = await store.readClip(month).catch(() => null);
+        if (mine !== attempt || !dialog.open) return;
+        if (!file) return show("blocked", "Video unavailable. Reload and try again.");
+        preview = URL.createObjectURL(file);
+        player.src = preview;
+        show("play");
+        $("video-keep").download = month + (file.type.includes("webm") ? ".webm" : file.type.includes("quicktime") ? ".mov" : ".mp4");
+        return;
+      }
       player.src = mediaUrl(`/videos/${store.year}-${month}?v=${saved()[month].v}`);
       show("play");
     }
@@ -190,7 +203,7 @@
       if (dialog.open && month === target) show(screen);
       toast(`Saving ${name(target)}'s video…`);
       try {
-        const {replaced} = await store.upload(store.url(`/api/video?month=${target}`), file, "application/octet-stream");
+        const {replaced} = store.localClip ? await store.localClip(target, file) : await store.upload(store.url(`/api/video?month=${target}`), file, "application/octet-stream");
         uploading.delete(target);
         // Saved, or a file was chosen instead. A take made during the upload is left waiting.
         if (drafts.get(target) === waiting) {
@@ -200,10 +213,10 @@
         if (dialog.open && month === target) dialog.close();
         await store.refreshVideos();
         render();
-        toast(replaced ? `${name(target)}'s video was replaced` : `${name(target)}'s thankful video is in your journal`, replaced ? () => undo(target, replaced) : null);
+        toast(replaced ? `${name(target)}'s video was replaced` : `${name(target)} video saved to your journal`, replaced ? () => undo(target, replaced) : null);
       } catch (error) {
         uploading.delete(target);
-        const why = error.status ? error.message : "Goalbook couldn't be reached.";
+        const why = store.localClip || error.status ? error.message : "Goalbook couldn't be reached.";
         if (dialog.open && month === target) show(screen, `Not saved: ${why}`);
         toast(`Video not saved: ${why}`);
       }
@@ -236,7 +249,8 @@
     async function remove() {
       const target = month;
       try {
-        const {removed} = await store.request("/api/video/remove", {year: store.year, month: target});
+        if (store.localClip && !confirm("Delete this video from this browser?")) return;
+        const {removed} = store.localClip ? await store.localClip(target, null) : await store.request("/api/video/remove", {year: store.year, month: target});
         dialog.close();
         await store.refreshVideos();
         render();
@@ -246,7 +260,9 @@
 
     function open(target, how) {
       month = target;
-      $("video-title").textContent = `${name(month)}: I'm thankful for…`;
+      $("video-title").textContent = month.length === 2 ? `${name(month)}: I'm thankful for…` : name(month);
+      $("video-prompt").textContent = month.length === 2 ? prompt : month.startsWith("letter")
+        ? "What would you like your future self to remember?" : "What surprised you? What would you tell your past self?" ;
       $("video-message").textContent = "";
       dialog.showModal();
       if (drafts.has(month)) review();
@@ -280,7 +296,7 @@
 
     document.addEventListener("click", event => {
       const button = event.target.closest("button");
-      if (!button || !store.state) return;
+      if (!button || (!store.localClip && !store.state)) return;
       const d = button.dataset;
       if (d.videoRecord) open(d.videoRecord, "record");
       else if (d.videoOpen) open(d.videoOpen, "play");
@@ -298,6 +314,7 @@
       const file = event.target.files[0];
       event.target.value = "";
       if (!file || !choosing) return;
+      if (store.localClip && saved()[choosing] && !confirm("Replace this video in this browser?")) return;
       if (dialog.open) { release(); clearPlayer(); show("blocked"); }
       send(choosing, file);
     });
@@ -327,20 +344,20 @@
       if (!wasRecording && dialog.open) show("blocked", "The camera was switched off while you were away.");
     });
 
-    root.Videos.busy = () => !!recorder || (dialog.open && !player.paused && !player.ended && !player.srcObject);
+    api.busy = () => !!recorder || (dialog.open && !player.paused && !player.ended && !player.srcObject);
     /* Before a lock: stop recording and make sure every take is on the laptop. True when none would be lost. */
-    root.Videos.settle = async () => {
+    api.settle = async () => {
       release();
       if (stopping && !(await Promise.race([stopping.then(() => true), new Promise(done => setTimeout(() => done(false), 4000))]))) return false;
       await Promise.all([...drafts.keys()].map(stash));
       return !store.videoDrafts || [...drafts.values()].every(blob => stored.has(blob));
     };
-    root.Videos.wipe = () => {
+    api.wipe = () => {
       release();
       clearPlayer();
       drafts.clear();
     };
   }
 
-  root.Videos = {tile, start, wipe() {}, busy: () => false, settle: async () => true, has: month => !!saved()[month], months: () => Object.keys(saved()).sort()};
+  const api = root.Videos = {tile, start, pending: key => drafts.has(key) || !!waitingOnServer()[key], wipe() {}, busy: () => false, settle: async () => true, has: month => !!saved()[month], months: () => Object.keys(saved()).filter(k => k.length === 2).sort()};
 })(globalThis);

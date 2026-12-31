@@ -467,6 +467,25 @@ class Integration(unittest.TestCase):
     def clip(self, text=b"one"):
         tags=self.box(b"udta",self.box(b"\xa9xyz",b"+14.5995+120.9842/"))
         return self.box(b"ftyp",b"isom\0\0\0\0")+self.box(b"moov",self.box(b"free")+tags)+self.box(b"mdat",text)
+    def test_time_capsule(self):
+        current = json.loads(self.req("/api/state")[1])
+        state = current["state"]
+        state["letters"] = {"2025": {"message":"Hello", "sent":True, "reply":"Hi"}}
+        self.assertEqual(self.req("/api/state", dict(state=state,revision=current["revision"]))[0],200)
+        self.assertEqual(json.loads(self.req("/api/state")[1])["state"]["letters"],state["letters"])
+        slots = ["letter2025","reaction2025","12"]
+        for slot in slots:
+            self.assertEqual(self.post_raw("/api/video?year=2027&month="+slot,
+                self.clip(slot.encode()),"application/octet-stream")[0],200)
+        archive = self.export()
+        for slot in slots:
+            self.assertEqual(self.req("/api/video/remove",{"year":2027,"month":slot})[0],200)
+        found = json.loads(self.post_raw("/api/unpack",archive,"application/zip")[1])
+        self.assertEqual(found["videos"],3)
+        self.assertEqual(self.req("/api/restore",{"token":found["token"]})[0],200)
+        for slot in slots:
+            self.assertIn(slot.encode(), self.req("/videos/2027-"+slot)[1])
+
     def test_videos(self):
         post=lambda body,month="01",year="2027":self.post_raw("/api/video?year=%s&month=%s"%(year,month),body,"application/octet-stream")
         self.assertEqual(post(self.clip())[0],200)

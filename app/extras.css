@@ -263,3 +263,14 @@ html.covered::after{content:"Checking the connection to your laptop\2026";positi
 .market b{color:var(--ink)}
 .market b.up{color:var(--accent)}
 .market b.down{color:var(--danger)}
+
+/* Journal time capsule */
+.capsule{padding:clamp(16px,3vw,28px);margin:18px 0}
+.capsule-top,.capsule-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.capsule-top{justify-content:space-between}
+.capsule-top select{max-width:100%;padding:9px 12px;border-radius:12px;color:var(--ink);background:var(--raised);font:inherit}
+.capsule-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:24px;margin:18px 0}
+.capsule h2,.capsule h3{margin:0}
+.capsule .notes{width:100%;margin:10px 0}
+.capsule small,.capsule p{line-height:1.55;color:var(--muted)}
+.capsule .letter-text{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}

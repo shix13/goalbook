@@ -405,6 +405,7 @@
     const written = MONTHS.filter((_, i) => state.notes[mkey(i + 1)]?.trim()).length;
     const clips = root.Videos?.months().length || 0;
     return head("Journal", clips ? `${written} of 12 months written, ${C.plural(clips, "thankful video")}. Future you will be glad.` : written ? `${written} of 12 months written. Future you will be glad.` : "A few lines a month. Start with one sentence.") +
+      (root.Letters?.panel(state) || "") +
       `<div class="journal">${MONTHS.map((m, i) => {
         const key = mkey(i + 1);
         return `<section class="panel entry q${quarterOf(i + 1)}" data-photo-drop="${key}"><div class="entry-head">${A.thumb(i, percent(inMonth(state, i + 1)))}<div><h2>${m}</h2><span>${esc(THEMES[i])}</span></div></div>` +
