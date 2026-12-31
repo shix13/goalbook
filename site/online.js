@@ -61,11 +61,11 @@ $("guest").onclick = async () => {
 };
 
 if (config) {
+  try { $("include-drive").checked = localStorage.getItem("gb-drive-choice")==="yes"; } catch {}
   $("cloud").hidden = false;
   $("google").disabled = true;
   try {
     const signIn = await prepare(config);
-    try { $("include-drive").checked = localStorage.getItem("gb-drive-choice")==="yes"; } catch {}
     $("google").disabled = false;
     $("google").onclick = async () => {
       $("guest").disabled = $("google").disabled = true;
