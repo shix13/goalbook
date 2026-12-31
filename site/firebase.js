@@ -15,8 +15,15 @@ export async function prepare(config) {
   const firebase = app.initializeApp(config);
   const auth = login.initializeAuth(firebase, {persistence:login.inMemoryPersistence, popupRedirectResolver:login.browserPopupRedirectResolver});
   const database = db.getDatabase(firebase);
-  return async (onChange, onError) => {
-    const {user} = await login.signInWithPopup(auth, new login.GoogleAuthProvider());
+  const provider = withDrive => {
+    const google = new login.GoogleAuthProvider();
+    if (withDrive) google.addScope("https://www.googleapis.com/auth/drive.file");
+    return google;
+  };
+  const token = result => login.GoogleAuthProvider.credentialFromResult(result)?.accessToken;
+  return async (onChange, onError, withDrive = false) => {
+    const result = await login.signInWithPopup(auth, provider(withDrive));
+    const {user} = result;
     const ref = db.ref(database, "plans/" + user.uid);
     let current, unsubscribe;
     try {
@@ -32,6 +39,14 @@ export async function prepare(config) {
       throw error;
     }
     return {
+      driveToken: withDrive ? token(result) : null,
+      async authorizeDrive() {
+        const google = provider(true);
+        google.setCustomParameters({login_hint:user.email});
+        const again = await login.reauthenticateWithPopup(user,google);
+        if (again.user.uid !== user.uid || !token(again)) throw Error("Choose the same Google account.");
+        return token(again);
+      },
       cloud: true, uid: user.uid, label: "Firebase for " + user.email,
       read: () => current,
       connection: notify => db.onValue(db.ref(database, ".info/connected"), s => notify(s.val() === true)),

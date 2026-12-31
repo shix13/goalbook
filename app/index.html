@@ -199,7 +199,9 @@
 <dialog id="sync-dialog" aria-labelledby="sync-title">
   <div class="dialog-head"><h2 id="sync-title">Firebase sync</h2><button class="round" type="button" data-close data-icon="close" aria-label="Close"></button></div>
   <p id="sync-status" role="status"></p>
-  <p class="hint">Sync your 2027 goals, progress, journal, finances, settings and companion. Photos, videos and your PIN stay on this computer. Firebase project administrators can read synced data.</p>
+  <p class="hint">Sync your 2027 goals, progress, journal, finances, settings and companion. Your PIN stays on this computer. Media backup is optional. Firebase project administrators can read synced data.</p>
+  <label class="drive-choice" id="desktop-choice"><input type="checkbox" id="desktop-drive"> Also back up this computer’s 2027 journal photos, videos and Time Capsules to my Google Drive</label>
+  <p id="desktop-uploads" role="status"></p>
   <div id="sync-login"></div>
   <p class="hint">Keep this tab unlocked to sync. Local edits made offline will sync when you reconnect with the same account.</p>
   <div class="dialog-actions">
@@ -212,7 +214,7 @@
   <div class="dialog-head"><h2 id="backup-title">Backup and restore</h2><button type="button" class="round" data-close data-icon="close" aria-label="Close"></button></div>
   <div id="online-backup" hidden>
     <p id="backup-location"></p>
-    <p class="hint">Export your 2027 plan as a private, unencrypted JSON file. It includes your journal and finances. Time Capsule videos stay in this browser. Download them separately.</p>
+    <p class="hint">Export your 2027 plan as a private, unencrypted JSON file. It includes your journal and finances. Media is excluded. Check Google Drive backup in Journal before clearing browser data.</p>
     <label><input type="checkbox" id="goals-only" checked> Restore goals only</label>
     <p class="hint">Keep your current companion, journal, finances, daily check-ins and settings. Uncheck to replace the entire plan.</p>
   </div>

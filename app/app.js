@@ -237,6 +237,7 @@
     const draft = [...document.querySelectorAll("#date-form input")].map(input => [input.id, input.value]);
     const unreadable = [...document.querySelectorAll('[data-money][aria-invalid="true"]')].map(el => [el.id, el.value, $(`${el.id}-error`).textContent]);
     paintMain(V.tabs(ctx) + V[view](ctx));
+    online?.media?.watchPhotos();
     Pet.sync(store.state);
     $("toy-room")?.refreshPet?.();
     if (!$("pet-panel").hidden && !petEditing) $("pet-panel").innerHTML = Pet.card(store.state, {floating: true});

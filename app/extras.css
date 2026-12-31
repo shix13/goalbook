@@ -274,3 +274,8 @@ html.covered::after{content:"Checking the connection to your laptop\2026";positi
 .capsule .notes{width:100%;margin:10px 0}
 .capsule small,.capsule p{line-height:1.55;color:var(--muted)}
 .capsule .letter-text{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+.drive-panel{padding:14px 16px;border-radius:14px;background:var(--raised);display:grid;gap:8px;margin-block:14px;overflow-wrap:anywhere}
+.drive-panel strong{font-size:17px}
+.drive-panel .capsule-actions{gap:8px 18px}
+.drive-choice{display:flex;align-items:center;text-align:left;gap:10px;margin:0 0 14px;font-size:15px;line-height:1.35}
+.drive-choice input{width:18px;height:18px;flex:none;accent-color:var(--accent)}

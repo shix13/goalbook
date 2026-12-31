@@ -33,12 +33,14 @@ entry = out / "app.js"
 entry.write_text(entry.read_text().replace('"./play.js"', f'"./{version("play.js")}"'))
 online = Path("site/online.js").read_text().replace('"app.js"', f'"{version("app.js")}"')
 shutil.copy("site/firebase.js", out)
+shutil.copy("site/drive.js", out)
+(out/"library.js").write_text(Path("site/library.js").read_text().replace("./drive.js","./"+version("drive.js")))
 for name, source in [("online.js", online), ("connect.js", Path("site/connect.js").read_text())]:
-    for dependency in ("backup.js", "firebase.js"):
+    for dependency in ("backup.js", "firebase.js", "library.js", "drive.js"):
         source = source.replace("./" + dependency, "./" + version(dependency))
     (out / name).write_text(source)
 (out / "connect.html").write_text(Path("site/connect.html").read_text().replace('src="connect.js"', f'src="{version("connect.js")}"'))
-for name in ("online.js", "letters.js", "videos.js", "core.js", "views.js", "extras.css", "pet.js", "pet.css", "store.js", "style.css"):
+for name in ("online.js", "memories.js", "letters.js", "videos.js", "core.js", "views.js", "extras.css", "pet.js", "pet.css", "store.js", "style.css"):
     html = html.replace(f'"{name}"', f'"{version(name)}"')
 (out / "index.html").write_text(html)
 config = json.loads(os.environ.get("GOALBOOK_FIREBASE") or "null")

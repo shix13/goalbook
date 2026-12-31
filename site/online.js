@@ -1,5 +1,6 @@
 import {prepare, next} from "./firebase.js";
 import {restorePlan} from "./backup.js";
+import {openLibrary} from "./library.js";
 import config from "./config.js";
 
 const $ = id => document.getElementById(id);
@@ -41,7 +42,7 @@ async function openPlan(plan) {
   };
   plan.restorePlan = restorePlan;
   window.Online = plan;
-  // Online only supports video in the time capsule, not monthly desktop entries.
+  plan.openLibrary = openLibrary;
   window.CapsuleVideos = window.Videos;
   window.Videos = undefined;
   $("gate").hidden = true;
@@ -64,12 +65,14 @@ if (config) {
   $("google").disabled = true;
   try {
     const signIn = await prepare(config);
+    try { $("include-drive").checked = localStorage.getItem("gb-drive-choice")==="yes"; } catch {}
     $("google").disabled = false;
     $("google").onclick = async () => {
       $("guest").disabled = $("google").disabled = true;
       error("");
       try {
-        const plan = await signIn(() => window.Online?.refresh?.(), () => error("Cloud access ended. Reload to sign in again."));
+        const plan = await signIn(() => window.Online?.refresh?.(), () => error("Cloud access ended. Reload to sign in again."), $("include-drive").checked);
+        try { localStorage.setItem("gb-drive-choice",$("include-drive").checked ? "yes" : "no"); } catch {}
         await openPlan(plan);
       } catch {
         error("Couldn’t open your cloud plan. Allow pop-ups, check your connection and try again.");

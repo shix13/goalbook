@@ -20,6 +20,7 @@ jobs:
         with:
           node-version: '22'
       - run: node tests/test_render.js
+      - run: node tests/test_drive.mjs
       - run: python tests/test_server.py
       - if: runner.os == 'macOS'
         run: |

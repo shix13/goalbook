@@ -17,6 +17,14 @@ For isolated rules tests, start Firebase Auth on port 9099 and Realtime Database
 
 The desktop source build connects from the default http://127.0.0.1:18727 address. Open Settings → Firebase sync in one desktop tab. Allow the Google pop-up. The sign-in frame on GitHub Pages keeps Firebase credentials in memory and exchanges plan data with the desktop over a private message channel. Forks must update the Pages URL in app/sync.js and app/server.py and authorize their own Pages domain.
 
-The whole 2027 plan syncs, including progress, journal, finances, settings and companion. Photos, videos, the PIN and other years stay local. A private cloud-sync.json file beside the local plan holds the account ID and previous plan for merging. Disconnecting ends the session and keeps these local files. Protect the data directory like a backup.
+The whole 2027 plan syncs, including progress, journal, finances, settings and companion. The PIN and other plans stay local. Before Google sign-in, select the media checkbox to upload the 2027 journal and Time Capsule files to Drive while connected. This is a one-way desktop backup. Open the web Journal with the same Google account to browse the backups. A private cloud-sync.json file beside the local plan holds the account ID and previous plan for merging. Disconnecting ends the session and keeps these local files. Protect the data directory like a backup.
 
 While connected, changes on either device trigger updates. Independent edits merge on reconnect. For concurrent changes to the same field, review the result before continuing. Wait for **Firebase synced** in Settings before switching devices. The desktop save indicator confirms local storage. Locking or closing the tab stops cloud sync.
+
+## Optional Drive backup
+
+Enable Google Drive API in the Firebase project's Google Cloud Console. Under Google Auth Platform → Data Access, add the non-sensitive scope `https://www.googleapis.com/auth/drive.file`. The Google sign-in provider requests the extra scope only when the user opts in. No Drive credential belongs in repository secrets or the plan.
+
+The browser keeps local media in account-specific IndexedDB and sends uploads directly to Google. It discovers private backups by Drive app properties and fetches videos on demand. The Drive folder and files must remain private. Drive storage counts against the user's quota. Reconnect after an expired token. Check backups manually after uploading on another device. The web app keeps only the current version in the Journal. Older files can still be found in My Drive. Pausing backup stops new transfers after any current upload. To revoke access, manage third-party connections in the Google account.
+
+Run `node tests/test_drive.mjs` for offline protocol tests. To verify a deployment, opt in with a test account, upload a small photo and clip, wait for confirmation, then use the same account in another browser and check playback. Verify that a different account sees neither file.

@@ -5,18 +5,25 @@
   const PER_MONTH = 100;
   const shortDay = new Intl.DateTimeFormat(undefined, {weekday: "short", month: "short", day: "numeric"});
   const asDate = iso => new Date(`${iso}T12:00:00`);
-  const photosOf = (state, month) => state.photos?.[month] || [];
+  const photos = state => root.Online ? root.Online.media?.photos || {} : state.photos || {};
+  const photosOf = (state, month) => photos(state)[month] || [];
   const sorted = events => [...events].sort((a, b) => `${a.date}${a.time || ""}`.localeCompare(`${b.date}${b.time || ""}`));
 
   const listed = words => words.length > 2 ? `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}` : words.join(" and ");
 
   const mediaUrl = path => (root.Pin ? root.Pin.url(path) : path);
 
+  function image(id) {
+    if (!root.Online) return `src="${esc(mediaUrl(`/photos/${id}.jpg`))}"`;
+    const url = root.Online.media.thumbnail(id);
+    return `data-media="${esc(id)}" ${url ? `src="${esc(url)}"` : ""}`;
+  }
+
   function gallery(state, month) {
-    if (root.Online) return "";
+    if (root.Online && !root.Online.media) return "";
     const name = MONTHS[Number(month) - 1];
     return `<div class="gallery">${photosOf(state, month).map((photo, i) =>
-      `<button class="photo" data-photo="${photo.id}" data-photo-month="${month}" data-k="photo-${month}-${photo.id}" aria-label="Open ${esc(photo.caption || `photo ${i + 1} from ${name}`)}"><img src="${esc(mediaUrl(`/photos/${photo.id}.jpg`))}" alt="" loading="lazy"></button>`).join("")}` +
+      `<button class="photo" data-photo="${photo.id}" data-photo-month="${month}" data-k="photo-${month}-${photo.id}" aria-label="Open ${esc(photo.caption || `photo ${i + 1} from ${name}`)}"><img ${image(photo.id)} alt="" loading="lazy"></button>`).join("")}` +
       `<button class="photo-add" data-photo-add="${month}" data-k="photo-add-${month}" aria-label="Add photos to ${name}">${root.Views.icon("photo")}<span>Add photos</span></button></div>`;
   }
 
@@ -55,7 +62,7 @@
     const key = mkey(month), missing = [];
     // Someone who only just started has nothing to close out.
     const used = Object.keys(state.finances).some(m => m <= key) || Object.entries(state.notes).some(([m, t]) => m <= key && t?.trim()) ||
-      state.goals.some(g => g.done && (g.scope === "month" || g.scope === "habit") && g.period <= key) || Object.keys(state.photos || {}).some(m => m <= key);
+      state.goals.some(g => g.done && (g.scope === "month" || g.scope === "habit") && g.period <= key) || Object.keys(photos(state)).some(m => m <= key);
     if (!used) return "";
     if ((state.finances[key]?.cash ?? state.finances[key]?.netWorth ?? null) === null) missing.push("money check-in");
     if (root.Videos && !root.Videos.has(key)) missing.push("thankful video");
@@ -81,7 +88,7 @@
 
   function review({state, years}) {
     const set = scope => state.goals.filter(g => g.scope === scope), money = C.books(state);
-    const total = Object.values(state.photos || {}).reduce((sum, list) => sum + list.length, 0);
+    const total = Object.values(photos(state)).reduce((sum, list) => sum + list.length, 0);
     const wins = state.goals.filter(g => g.done && (g.scope === "annual" || g.scope === "quarter"));
     const figure = (value, label, secret = "") => `<div class="review-stat"><strong class="${secret}">${value}</strong><span>${label}</span></div>`;
     const months = MONTHS.map((name, i) => {
@@ -90,7 +97,7 @@
       return `<section class="panel review-month"><div class="review-head">${A.thumb(i, C.percent(list))}<div><h2>${name}</h2><small>${C.count(list)} of ${list.length} done</small></div></div>` +
         (video ? root.Videos.tile(key) : "") +
         (note ? `<p class="review-note">${esc(note)}</p>` : "") +
-        (photos.length ? `<div class="review-photos">${photos.map(p => `<figure><img src="${esc(mediaUrl(`/photos/${p.id}.jpg`))}" alt="${esc(p.caption || `Photo from ${name}`)}">${p.caption ? `<figcaption>${esc(p.caption)}</figcaption>` : ""}</figure>`).join("")}</div>` : "") + "</section>";
+        (photos.length ? `<div class="review-photos">${photos.map(p => `<figure><img ${image(p.id)} alt="${esc(p.caption || `Photo from ${name}`)}">${p.caption ? `<figcaption>${esc(p.caption)}</figcaption>` : ""}</figure>`).join("")}</div>` : "") + "</section>";
     }).join("");
     return `<header class="page-head"><div><h1>Your ${C.yearOf(state)} story</h1><p>Everything you finished, wrote and photographed, ready to keep.</p></div><button class="button primary" id="review-print" data-k="review-print">Print or save as PDF</button></header>` +
       root.Years.card(state, years) + `<div class="review-stats">${figure(`${C.count(set("annual"))}/${set("annual").length}`, "annual goals")}${figure(C.count(set("month")), "actions done")}${figure(C.count(set("habit")), "habit months")}${figure(total, total === 1 ? "photo" : "photos")}${root.Videos?.months().length ? figure(root.Videos.months().length, root.Videos.months().length === 1 ? "thankful video" : "thankful videos") : ""}${figure(C.money(money.saved), "saved")}</div>` +
@@ -146,6 +153,12 @@
         let blob;
         try { blob = await root.Images.toJpeg(file); } catch { failed.push(file.name || "one image"); continue; }
         try {
+          if (root.Online) {
+            await root.Online.media.addPhoto(month,blob);
+            added++;
+            render();
+            continue;
+          }
           const {id} = await store.upload("/api/photo", blob, "image/jpeg");
           if (photosOf(store.state, month).some(p => p.id === id)) { repeats++; continue; }
           store.update(state => { state.photos ??= {}; (state.photos[month] ??= []).push({id, caption: ""}); });
@@ -164,7 +177,12 @@
       const list = photosOf(store.state, month), index = list.findIndex(p => p.id === id);
       if (index < 0) return;
       shown = {month, id};
-      $("photo-full").src = mediaUrl(`/photos/${id}.jpg`);
+      if (root.Online) {
+        $("photo-full").dataset.media = id;
+        $("photo-full").removeAttribute("src");
+        const url = root.Online.media.photoURL(id);
+        if (url) $("photo-full").src = url;
+      } else $("photo-full").src = mediaUrl(`/photos/${id}.jpg`);
       $("photo-full").alt = list[index].caption || `Photo from ${MONTHS[Number(month) - 1]}`;
       $("photo-caption").value = list[index].caption || "";
       $("photo-count").textContent = `${MONTHS[Number(month) - 1]}, ${index + 1} of ${list.length}`;
@@ -183,6 +201,11 @@
       const {month, id} = shown, list = photosOf(store.state, month), index = list.findIndex(p => p.id === id);
       $("photo-dialog").close();
       if (index < 0) return;
+      if (root.Online) {
+        if (confirm("Remove this photo from the journal? Existing Drive backups are kept."))
+          root.Online.media.localClip(id,null).then(render).catch(e=>toast(e.message));
+        return;
+      }
       const removed = list[index];
       store.update(state => state.photos[month].splice(index, 1));
       render();
@@ -254,6 +277,10 @@
     $("photo-caption").addEventListener("input", event => {
       if (!shown) return;
       const {month, id} = shown, caption = event.target.value;
+      if (root.Online) {
+        root.Online.media.caption(id,caption).catch(e=>toast(e.message));
+        return;
+      }
       store.update(state => { const photo = state.photos?.[month]?.find(p => p.id === id); if (photo) photo.caption = caption; });
     });
     $("photo-dialog").addEventListener("keydown", event => {

@@ -117,7 +117,7 @@
     for (const g of select(state, "annual")) areas.set(g.category || "Personal", [...(areas.get(g.category || "Personal") || []), g]);
     const sum = {...C.moneySummary(state.finances), ...C.books(state)}, goal = state.settings?.netWorth ?? null;
 
-    return `<section class="hero" data-time="${time}"><div class="hero-copy"><h1>${state.settings?.name ? `${greeting()}, ${esc(state.settings.name)}.` : `${greeting()}.`}</h1><p>${lead}</p>` +
+    return (root.Letters?.featured(state) || "") + `<section class="hero" data-time="${time}"><div class="hero-copy"><h1>${state.settings?.name ? `${greeting()}, ${esc(state.settings.name)}.` : `${greeting()}.`}</h1><p>${lead}</p>` +
       `<a class="button sun" href="#m${key}" data-k="hero-go">${cal.phase === "before" ? "Plan January" : cal.phase === "after" ? "Review December" : `Open ${MONTHS[month - 1]}`}${icon("right")}</a></div>` +
       A.voyage({time, year: cal.year, progress: monthProgress(state), voyage: cal.voyage, current: month - 1}) +
       `<button class="scene" data-scene data-k="scene" aria-label="Change the time of day in the illustration" title="Change time of day">${icon("scene")}</button></section>` +

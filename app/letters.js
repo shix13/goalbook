@@ -2,12 +2,15 @@
 (root => {
   const {esc, yearOf} = root.Core;
   const now = () => new Date().getFullYear();
-  let year, clips, unavailable = false, space = "";
+  let year, clips, unavailable = false, selected = false;
+  const january = date => date.getMonth() === 0 && date.getDate() <= 7;
 
   // Keep a single thread archive in the first plan, even when another year has started.
   function panel(state) {
     if (yearOf(state) !== 2027)
       return '<p><a class="button" href="/?year=2027#journal">Open Time Capsule · all years</a></p>';
+    if (!selected && january(new Date()) && (state.letters?.[now()-1]?.sent || clips?.has("letter"+(now()-1))))
+      year = now()-1;
     const entry = state.letters?.[year] || {};
     const past = year < now(), sent = entry.sent, next = year + 1;
     const options = [];
@@ -39,66 +42,25 @@
         `<div class="capsule-actions">${video("reaction")}<small>Replies save as you type.</small></div>` :
         `<p>${sent ? "Message sent. " : ""}Come back to this journal on January 1, ${next} to write back or record a reaction.</p><button class="link" data-read-letter>Go to my ${year-1} message</button>`}
       </div></div>
-      <small>${root.Online ? (unavailable ? "Video storage unavailable. Allow site storage and reload." :
-        "Videos stay in this browser only. Download a copy before clearing site data. JSON backups exclude videos." + space) :
+      ${root.Online?.media?.controls() || ""}
+      <small>${root.Online ? (unavailable ? "Media storage unavailable. Allow site storage and reload." : "") :
         "Videos stay on your computer. Full .goalbook backups include them."} Written messages and replies save with your plan.</small>
       </section>`;
-  }
-
-  // The online planner has no media server. Never put a Blob into a synced plan.
-  async function browserClips(account) {
-    const db = await new Promise((resolve,reject) => {
-      const request = indexedDB.open("goalbook-capsule-" + account, 1);
-      request.onupgradeneeded = () => request.result.createObjectStore("videos");
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-    });
-    function run(mode, action) {
-      return new Promise((resolve,reject) => {
-        const tx = db.transaction("videos",mode);
-        const request = action(tx.objectStore("videos"));
-        tx.oncomplete = () => resolve(request.result);
-        tx.onabort = () => reject(tx.error);
-      });
-    }
-    const shelf = {
-      videos: {}, year: 2027,
-      async refreshVideos() {
-        const keys = await run("readonly", s => s.getAllKeys());
-        this.videos = Object.fromEntries(keys.map(key => [key,true]));
-        if (navigator.storage?.estimate) {
-          const estimate = await navigator.storage.estimate().catch(() => null);
-          if (estimate?.quota) {
-            const gb = Math.max(0,estimate.quota - estimate.usage) / 1e9;
-            space = " Estimated unused site quota: " + gb.toFixed(1) + " GB. Free disk space may be lower.";
-          }
-        }
-      },
-      readClip: key => run("readonly", s => s.get(key)),
-      async localClip(key, file) {
-        if (file && !/^video\/(mp4|quicktime|webm|x-m4v)(;|$)/i.test(file.type))
-          throw Error("Choose an MP4, MOV or WebM video.");
-        try { await run("readwrite", s => file ? s.put(file,key) : s.delete(key)); }
-        catch { throw Error("Browser storage failed. Check free space or download your recording."); }
-        return {};
-      }
-    };
-    await shelf.refreshVideos();
-    return shelf;
   }
 
   function start({store,render,toast}) {
     year = now();
     clips = root.Videos;
-    if (root.Online) browserClips(root.Online.uid || "guest").then(shelf => {
+    if (root.Online) root.Online.openLibrary(root.Online,render,toast).then(shelf => {
+      root.Online.media = shelf;
+      root.Videos = root.CapsuleVideos;
       clips = root.CapsuleVideos;
       clips.start({store:shelf,render,toast});
-      if (year === now() && clips.has("letter"+(year-1)) && !clips.has("reaction"+(year-1)) &&
-          !store.state.letters?.[year] && !store.state.letters?.[year-1]?.reply) year--;
       render();
     }).catch(error => { console.warn(error); unavailable = true; render(); });
-    if (store.state.letters?.[year-1]?.sent && !store.state.letters[year-1].reply?.trim()) year--;
+    if (new Date().getMonth() !== 11 && store.state.letters?.[year-1]?.sent && !store.state.letters[year-1].reply?.trim()) year--;
     function change(field, value) {
+      selected = true;
       store.update(state => {
         state.letters ??= {};
         (state.letters[year] ??= {})[field] = value;
@@ -108,12 +70,12 @@
       if (target.dataset.letter) change(target.dataset.letter, target.value);
     });
     document.addEventListener("change", ({target}) => {
-      if (target.id === "capsule-year") { year = Number(target.value); render(); }
+      if (target.id === "capsule-year") { selected = true; year = Number(target.value); render(); }
     });
     document.addEventListener("click", event => {
       const button = event.target.closest("button");
       if (!button) return;
-      if (button.hasAttribute("data-read-letter")) { year = now()-1; render(); return; }
+      if (button.hasAttribute("data-read-letter")) { selected = true; year = now()-1; render(); return; }
       const action = button.dataset.sendLetter;
       if (!action) return;
       if (action === "send" && !store.state.letters?.[year]?.message?.trim()) {
@@ -124,5 +86,8 @@
       render();
     });
   }
-  root.Letters = {panel,start};
+  function featured(state, date = new Date()) {
+    return date.getMonth() === 11 || january(date) ? panel(state) : "";
+  }
+  root.Letters = {panel,start,featured};
 })(globalThis);

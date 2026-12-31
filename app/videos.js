@@ -114,6 +114,7 @@
       if (store.localClip) {
         const mine = ++attempt;
         show("asking", "Opening video…");
+        $("video-actions").replaceChildren();
         const file = await store.readClip(month).catch(() => null);
         if (mine !== attempt || !dialog.open) return;
         if (!file) return show("blocked", "Video unavailable. Reload and try again.");
@@ -249,7 +250,7 @@
     async function remove() {
       const target = month;
       try {
-        if (store.localClip && !confirm("Delete this video from this browser?")) return;
+        if (store.localClip && !confirm("Remove this video from the journal? Existing Drive backups are kept.")) return;
         const {removed} = store.localClip ? await store.localClip(target, null) : await store.request("/api/video/remove", {year: store.year, month: target});
         dialog.close();
         await store.refreshVideos();
@@ -314,7 +315,7 @@
       const file = event.target.files[0];
       event.target.value = "";
       if (!file || !choosing) return;
-      if (store.localClip && saved()[choosing] && !confirm("Replace this video in this browser?")) return;
+      if (store.localClip && saved()[choosing] && !confirm("Replace this journal video? Existing Drive backups are kept.")) return;
       if (dialog.open) { release(); clearPlayer(); show("blocked"); }
       send(choosing, file);
     });

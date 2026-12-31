@@ -1,5 +1,5 @@
 "use strict";
-// Firebase runs on the authorized Pages origin. Only plan messages cross the private channel.
+// Firebase runs on the authorized Pages origin. Only plan messages and explicitly enabled media cross the private channel.
 window.DesktopSync = (() => {
   const url = new URL("https://shix13.github.io/goalbook/app/connect.html");
   const $ = id => document.getElementById(id);
@@ -31,7 +31,11 @@ window.DesktopSync = (() => {
       $("sync-status").textContent = detail;
     }
     function stop() {
+      clearInterval(session?.poll);
       session?.port.close();
+      $("desktop-choice").hidden = false;
+      $("desktop-drive").checked = false;
+      $("desktop-uploads").textContent = "";
       clearTimeout(session?.timer);
       session = null;
       $("sync-login").replaceChildren();
@@ -87,11 +91,66 @@ window.DesktopSync = (() => {
       }
     }
 
+    // Send a single saved file at a time. Never accept a path from the remote frame.
+    async function backup(s) {
+      if (session !== s || !s.active || !s.backups || s.sending || store.stopped || store.unsettled) return;
+      const items = Object.entries(store.videos || {}).map(([slot,info])=>({
+        slot, version:info.v, path:"/videos/2027-"+slot
+      }));
+      for (const [month,photos] of Object.entries(store.state.photos || {})) {
+        for (const p of photos) items.push({
+          slot:"photo"+month+"-"+p.id,version:p.id,path:"/photos/"+p.id+".jpg",caption:p.caption || ""
+        });
+      }
+      const waiting = items.filter(item=>!s.backups.has(item.slot+"/"+item.version));
+      $("desktop-uploads").textContent = waiting.length ? waiting.length+" waiting for Drive backup" :
+        items.length ? "Backed up to Google Drive" : "Drive connected. No media yet.";
+      if (!waiting.length) return;
+      const {slot,version,path,caption} = waiting[0];
+      s.sending = slot+"/"+version;
+      try {
+        const response = await Pin.fetch(path);
+        if (!response.ok) throw Error();
+        const blob = await response.blob();
+        if (s === session && !store.stopped) s.port.postMessage({media:"upload",slot,version,caption,blob});
+      } catch {
+        if (s === session) {
+          s.sending = null;
+          $("desktop-uploads").textContent = "Could not read local file. Will retry.";
+        }
+      }
+    }
+
     function receive(s, data) {
       if (s !== session) return;
+      if (s.active && s.media) {
+        if (data.mediaError) {
+          clearInterval(s.poll);
+          $("desktop-uploads").textContent = data.mediaError;
+          return;
+        }
+        if (data.progress !== undefined) {
+          $("desktop-uploads").textContent = "Backing up to Drive · "+data.progress+"%";
+          return;
+        }
+        if (data.backups) {
+          s.backups = new Set(data.backups);
+          s.poll = setInterval(()=>backup(s),10000);
+          return backup(s);
+        }
+        if (data.backedUp && data.backedUp === s.sending) {
+          s.backups.add(s.sending);
+          s.sending = null;
+          return backup(s);
+        }
+      }
       if (data.error) return fail(new Error(data.error));
       if ("record" in data) s.record = data.record;
       if (data.uid) {
+        s.media = $("desktop-drive").checked && data.media;
+        $("desktop-choice").hidden = true;
+        $("desktop-uploads").textContent = s.media ? "Connecting will also back up this computer’s media to this account." :
+          $("desktop-drive").checked ? "Drive unavailable. Only the plan will sync." : "";
         s.uid = data.uid;
         s.label = data.label;
         $("sync-login").hidden = true;
@@ -129,7 +188,9 @@ window.DesktopSync = (() => {
         try { receive(s, data); } catch { fail(new Error("Could not read the cloud plan.")); }
       };
       e.source.postMessage("connect", url.origin, [s.other]);
+      s.port.postMessage({driveChoice:$("desktop-drive").checked});
     });
+    $("desktop-drive").onchange = () => session?.port.postMessage({driveChoice:$("desktop-drive").checked});
     button.onclick = async () => {
       setMenu(false);
       dialog.showModal();
@@ -150,6 +211,7 @@ window.DesktopSync = (() => {
       if (!session?.uid || !session.online) return;
       if (store.unsettled || store.replacing) return toast("Wait for local edits to finish saving.");
       session.active = true;
+      if (session.media) session.port.postMessage({media:"list"});
       connect.hidden = true;
       status("Syncing…", session.label);
       dialog.close();
