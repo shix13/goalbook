@@ -26,7 +26,7 @@
       this.videos = {}; // kept by the server beside the plan, never merged
       this.version = null;
       this.videoDrafts = null; // null: the server can't keep unsaved recordings
-      this.applied = []; // an older version's drafts on a phone, removed once saved
+      this.applied = []; // adopted drafts kept until copied or saved
       this.busy = this.replacing = this.stopped = this.unsure = this.twins = false;
       this.refused = null;
       this.timer = null;
@@ -137,33 +137,30 @@
             // Its last save may still be on the way.
             const waiting = (draft.pending || []).filter(p => !landed.has(p.id) && p.revision === this.revision);
             if (waiting.length) { this.pending.push(...waiting); this.unsure = true; }
-            // Stored under this tab before the old copy goes.
-            if (this.device === "phone") { this.applied.push(key); return; }
-            if (!this.keepDraft()) return;
+            this.applied.push(key);
+            if (this.device !== "phone") this.keepDraft();
           } catch (error) { console.warn("Skipped an unreadable draft", error); }
-          this.storage.removeItem(key);
         })));
       } catch (error) { console.warn("Draft storage is unavailable", error); }
     }
 
     keepDraft() {
       if (!this.storage || !this.state || this.sealed) return; // sealed: locked, so never written readable
-      if (this.device === "phone") {
-        // Phones never get drafts written, only old ones cleared.
-        if (this.unsettled) return;
-        try { for (const key of this.applied.splice(0)) this.storage.removeItem(key); }
-        catch (error) { console.warn("Draft storage is unavailable", error); }
-        return;
-      }
       try {
-        if (!this.unsettled) { this.storage.removeItem(this.id); return true; }
-        try {
-          this.storage.setItem(this.id, JSON.stringify({base: this.base, state: this.state, pending: this.pending}));
-        } catch {
-          // Out of room: the edits matter more than knowing which saves landed.
-          this.storage.setItem(this.id, JSON.stringify({base: this.base, state: this.state}));
+        if (this.device === "phone") {
+          if (this.unsettled) return; // phones only clear old drafts
+        } else if (!this.unsettled) {
+          this.storage.removeItem(this.id);
+        } else {
+          try {
+            this.storage.setItem(this.id, JSON.stringify({base: this.base, state: this.state, pending: this.pending}));
+          } catch {
+            // Out of room: the edits matter more than knowing which saves landed.
+            this.storage.setItem(this.id, JSON.stringify({base: this.base, state: this.state}));
+          }
         }
-        return true;
+        for (const key of this.applied) this.storage.removeItem(key);
+        this.applied.length = 0;
       } catch (error) { console.warn("Draft storage is unavailable", error); }
     }
 

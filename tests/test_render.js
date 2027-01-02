@@ -455,6 +455,26 @@ for (const view of ['money', 'month', 'journal']) {
   await reopened.save();
   assert.equal(drafts.size, 0);
   assert.equal(disk.state.notes["01"], "Last edit before closing");
+  // No room to copy an abandoned draft to this tab. Keep it until the server confirms the save.
+  const full = web("user:a");
+  await full.load();
+  full.update(s => { s.notes["01"] = "Recovered under quota pressure"; });
+  full.keepDraft();
+  full.wipe();
+  const write = storage.setItem;
+  storage.setItem = () => { throw new Error("Storage full"); };
+  const retry = web("user:a");
+  context.console = {...console, warn(message) { assert.match(message, /Draft storage is unavailable/); }};
+  try {
+    await retry.load();
+    assert.equal(drafts.size, 1);
+    await retry.save();
+  } finally {
+    storage.setItem = write;
+    context.console = console;
+  }
+  assert.equal(disk.state.notes["01"], "Recovered under quota pressure");
+  assert.equal(drafts.size, 0, "a confirmed save must retire the abandoned draft");
   const a = open(), b = open();
   await a.load(); await b.load();
   a.update(s => { s.goals[0].done = true; }); await a.save();
