@@ -1,0 +1,42 @@
+<dialog id="account" class="account" aria-labelledby="account-title">
+  <div class="dialog-head"><h2 id="account-title">Account &amp; data</h2><button type="button" class="round" data-close data-icon="close" aria-label="Close"></button></div>
+  <section class="identity">
+    <div id="portrait" aria-hidden="true"></div><div><b id="account-name"></b><p id="account-label"></p></div>
+    <button class="link" id="edit-profile">Edit profile</button>
+  </section>
+  <section>
+    <h3>Storage &amp; sync</h3>
+    <p id="sync-detail" role="status"></p>
+    <button class="link" id="retry-save" hidden>Retry save</button>
+    <p id="media-detail" class="hint"></p>
+    <a href="#journal" class="link">Journal &amp; media backup →</a>
+    <div id="transfer" hidden>
+      <p class="hint">Sign in to preview your browser plan before copying it. Your original stays on this device. Media transfers separately in Journal.</p>
+      <button class="button primary" id="transfer-login">Connect Google</button>
+    </div>
+    <button class="button" id="preview-guest" hidden>Review browser plan</button>
+  </section>
+  <details><summary>Appearance &amp; preferences</summary><div id="account-options"></div></details>
+  <details><summary>Privacy &amp; recovery</summary>
+    <p class="hint" id="privacy-info"></p>
+    <p class="hint">Unsynced drafts stay unencrypted in this browser. Exports include journal and finance data. Clearing a plan leaves your sign-in and media intact. Manage media separately in Journal and Drive.</p>
+    <button class="button" id="account-backup">Export or restore plan</button>
+    <button class="link" id="clear-plan">Clear plan data</button>
+  </details>
+  <div id="account-install" hidden><button class="button" id="install-app">Install Goalbook</button></div>
+  <p class="hint" id="offline-info"></p>
+  <div class="dialog-actions" id="account-exit"></div>
+</dialog>
+<dialog id="reminders" class="account" aria-labelledby="reminder-title">
+  <div class="dialog-head"><h2 id="reminder-title">Reminders</h2><button type="button" class="round" data-close data-icon="close" aria-label="Close"></button></div>
+  <p class="hint">Upcoming dates, open priorities and this week’s review</p>
+  <div id="reminder-items"></div>
+  <a class="button" href="#dates">Open calendar</a>
+</dialog>
+<dialog id="guest-review" class="account" aria-labelledby="guest-title">
+  <div class="dialog-head"><h2 id="guest-title">Copy browser plan?</h2><button type="button" class="round" data-close data-icon="close" aria-label="Close"></button></div>
+  <p id="transfer-destination"></p>
+  <section id="guest-stats"></section>
+  <p class="hint">Only copy data you own. Your browser plan stays here. Photos and videos are separate. You’ll confirm replacement before anything changes.</p>
+  <div class="dialog-actions"><button class="button" data-close>Keep separate</button><button class="button" id="copy-goals">Goals only</button><button class="button primary" id="copy-plan">Full plan</button></div>
+</dialog>

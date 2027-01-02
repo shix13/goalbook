@@ -77,9 +77,12 @@
     const rate = ["😞", "😕", "😐", "🙂", "🤩"].map((face, i) => `<button class="face${w.rating === i + 1 ? " on" : ""}" type="button" data-week-rating="${i + 1}" data-week="${end}" data-k="rate-${i + 1}" aria-pressed="${w.rating === i + 1}" aria-label="${["Rough", "Meh", "Okay", "Good", "Great"][i]} week">${face}</button>`).join("");
     const nw = week(state, next);
     const doneTop = [1, 2, 3].filter(n => w[`top${n}`]).map(n => `<li class="${w[`done${n}`] ? "ok" : ""}">${w[`done${n}`] ? "✓" : "○"} ${esc(w[`top${n}`])}</li>`).join("");
+    const priorities = [1,2,3].filter(n => String(w[`top${n}`] || "").trim());
+    const kept = days.reduce((n,d) => n + list.filter(h => ticked(state,h.id,d)).length, 0);
+    const summary = `<p class="week-summary">${priorities.length ? `${priorities.filter(n => w[`done${n}`]).length} of ${priorities.length} priorities complete` : "No priorities set"} · ${C.plural(kept, "habit check")}</p>`;
     const checkin = `<section class="panel checkin${isNow && isSunday && !w.checked ? " due" : ""}${w.checked ? " finished" : ""}" id="sunday">` +
       `<div class="section-title"><h2>${w.checked ? "Check-in done ✓" : "Sunday check-in"}</h2>${w.checked ? "" : `<span class="hint">${isNow && isSunday ? "It's check-in day" : "About 5 minutes, best on Sunday"}</span>`}</div>` +
-      `<h3 class="step">1. How did the week go?</h3><div class="faces" role="group" aria-label="How did the week go?">${rate}</div>` +
+      summary + `<h3 class="step">1. How did the week go?</h3><div class="faces" role="group" aria-label="How did the week go?">${rate}</div>` +
       (doneTop ? `<h3 class="step">2. Your top 3</h3><ul class="review-top">${doneTop}</ul>` : "") +
       `<h3 class="step">${doneTop ? 3 : 2}. Wins and lessons</h3><textarea class="notes week-notes" rows="4" maxlength="4000" data-week="${end}" data-week-field="wins" data-k="week-wins" placeholder="What went well? What would you do differently?" aria-label="Wins and lessons">${esc(w.wins || "")}</textarea>` +
       `<h3 class="step">${doneTop ? 4 : 3}. Next week's top 3</h3><div class="next-top">${[1, 2, 3].map(n => `<input type="text" maxlength="200" data-week="${next}" data-week-field="top${n}" data-k="next-top-${n}" value="${esc(nw[`top${n}`] || "")}" placeholder="Priority ${n}" aria-label="Next week, priority ${n}">`).join("")}</div>` +
@@ -97,12 +100,12 @@
     const today3 = [1, 2, 3].filter(n => w[`top${n}`]);
     const best = bestNow(state);
     const todayRow = list.length ? `<ul class="today-habits">${list.map(h => { const on = ticked(state, h.id, today); return `<li>${tick(h, today, on, today, "today")}<span>${esc(h.text)}</span>${flame(streak(state, h.id, today))}</li>`; }).join("")}</ul>`
-      : `<p class="lede">Add a daily habit, like a 20-minute walk, and build a streak.</p>`;
+      : `<p class="lede"><a href="#week" class="link">Add a daily habit</a>, like a 20-minute walk.</p>`;
     const cta = isSunday && !w.checked ? `<a class="button sun" href="#week" data-jump="checkin" data-k="week-checkin">It's Sunday: do your check-in${root.Views.icon("right")}</a>`
       : missed ? `<a class="button" href="#w${last}" data-jump="checkin" data-k="week-missed">Catch up on last week's check-in</a>` : "";
     return `<section class="panel week-card"><div class="section-title"><h2>Today</h2><a class="link" href="#week" data-k="week-open">This week${root.Views.icon("right")}</a></div>` +
       `<div class="week-card-grid"><div><h3 class="step">Daily habits ${best ? `<span class="streak hot">🔥 ${best}</span>` : ""}</h3>${todayRow}</div>` +
-      `<div><h3 class="step">Top 3 this week</h3>${today3.length ? `<ul class="review-top">${today3.map(n => `<li class="${w[`done${n}`] ? "ok" : ""}">${w[`done${n}`] ? "✓" : "○"} ${esc(w[`top${n}`])}</li>`).join("")}</ul>` : `<p class="lede">Pick three priorities on the <a class="link" href="#week">Week</a> page.</p>`}</div></div>${cta}</section>`;
+      `<div><h3 class="step">Top 3 this week</h3>${today3.length ? `<ul class="review-top">${today3.map(n => `<li><label class="today-task"><input type="checkbox" class="check" data-week-done="${n}" data-week="${end}" data-k="priority-${n}" ${w[`done${n}`] ? "checked" : ""}>${esc(w[`top${n}`])}</label></li>`).join("")}</ul>` : `<p class="lede">Pick three priorities on the <a class="link" href="#week">Week</a> page.</p>`}</div></div>${cta}</section>`;
   }
 
   root.Week = {page, card, tick, sunday, add, daysOf, streak, longest, ticks, checkIns, checkInRun, bestNow, habits, iso, inYear};

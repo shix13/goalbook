@@ -83,7 +83,7 @@
     }
     return `<li class="goal ${goal.done ? "done" : ""}" data-goal="${id}">` +
       `<input class="check" type="checkbox" id="check-${id}" data-check="${id}" data-k="check-${id}" ${goal.done ? "checked" : ""}>` +
-      `<div class="goal-body"><label for="check-${id}">${text}</label>${place ? `<span class="where">${esc(where(goal))}</span>` : ""}${links}${counter}</div>` +
+      `<div class="goal-body"><label for="check-${id}">${text}</label>${place ? `<span class="where">${esc(where(goal))}</span>` : ""}${links}${counter}${goal.scope === "annual" && !goal.done && root.Week ? `<button class="link plan-step" data-next-step="${id}" aria-label="Plan next step for ${text}">Plan next step ${icon("right")}</button>` : ""}</div>` +
       `<button class="mini star ${goal.focus ? "on" : ""}" data-focus="${id}" data-k="star-${id}" aria-pressed="${!!goal.focus}" aria-label="Focus on: ${text}" title="Add to focus">${icon("star")}</button>` +
       `<button class="mini" data-edit="${id}" data-k="edit-${id}" aria-label="Edit: ${text}" title="Edit or delete">${icon("more")}</button></li>`;
   }
@@ -117,13 +117,18 @@
     for (const g of select(state, "annual")) areas.set(g.category || "Personal", [...(areas.get(g.category || "Personal") || []), g]);
     const sum = {...C.moneySummary(state.finances), ...C.books(state)}, goal = state.settings?.netWorth ?? null;
 
-    return (root.Letters?.featured(state) || "") + `<section class="hero" data-time="${time}"><div class="hero-copy"><h1>${state.settings?.name ? `${greeting()}, ${esc(state.settings.name)}.` : `${greeting()}.`}</h1><p>${lead}</p>` +
+    const daily = root.Week ? root.Week.card(state) : "";
+    return `<header class="day-head"><div><h1>${state.settings?.name ? `${greeting()}, ${esc(state.settings.name)}.` : `${greeting()}.`}</h1><p>${lead}</p></div>
+      <div class="day-actions"><button class="button primary" data-add="annual">${icon("plus")}${state.goals.length ? "Add goal" : "Add your first goal"}</button>
+      ${state.goals.length ? '<a class="button" href="#annual">Log progress</a>' : ""}
+      <a href="#journal" class="button">${icon("journal")}Journal</a></div></header>` +
+      daily + `<section class="hero" data-time="${time}"><div class="hero-copy"><h2>Your voyage</h2>` +
       `<a class="button sun" href="#m${key}" data-k="hero-go">${cal.phase === "before" ? "Plan January" : cal.phase === "after" ? "Review December" : `Open ${MONTHS[month - 1]}`}${icon("right")}</a></div>` +
       A.voyage({time, year: cal.year, progress: monthProgress(state), voyage: cal.voyage, current: month - 1}) +
       `<button class="scene" data-scene data-k="scene" aria-label="Change the time of day in the illustration" title="Change time of day">${icon("scene")}</button></section>` +
       (root.Rewards ? root.Rewards.yearCard(cal, state, {compact: true}) : "") +
       (root.Tips ? root.Tips.start(state) : "") +
-      (root.Week ? root.Week.card(state) : "") +
+      `<a class="panel capsule-link" href="#journal">${icon("journal")}<span><b>Time Capsule</b><small>Write to your future self or revisit a letter</small></span>${icon("right")}</a>` +
       (root.Pet && (state.pet?.kind || root.Pet.pref.get()) ? root.Pet.card(state) : "") +
       root.Memories.checkIn(state, cal) +
       root.Years.card(state, years, {compact: true}) +
@@ -156,7 +161,7 @@
     }).join("");
     return head("Annual goals", `What a successful ${cal.year} looks like. Change anything until it feels like yours.`, addButton("annual", "Add annual goal")) +
       `<div class="toolbar">${filters(filter)}<div class="tally">${bar(percent(list), "Annual goals complete")}<span>${count(list)} of ${list.length}</span></div></div>` +
-      (body ? `<div class="masonry">${body}</div>` : empty(list.length ? "No goals match this filter." : "No annual goals yet. Add one to get started."));
+      (body ? `<div class="masonry">${body}</div>` : (list.length ? empty("No goals match this filter.") : `<section class="panel first-goal"><h2>What would you like to achieve?</h2><p>Try a small, measurable goal like “Read 12 books”.</p>${addButton("annual", "Add your first goal")}</section>`));
   }
 
   function banner({title, text, months, progress, time, controls = ""}) {
@@ -437,10 +442,10 @@
     }).join("")}</section>`;
   }
 
-  function tabbar({view, period, cal}) {
-    const key = mkey(cal.month), tabs = [["overview","Voyage","map"],[`m${key}`, MONTHS[cal.month - 1],"flag"],["week","Planner","calendar"],["money","Money","money"]];
-    return tabs.map(([hash, name, glyph]) => `<a href="#${hash}" data-k="tab-${hash}" ${hash === view || (view === "month" && hash === `m${period}`) || (hash === "week" && view === "dates") ? 'aria-current="page"' : ""}>${icon(glyph)}<span>${name}</span></a>`).join("") +
-      `<button data-menu data-k="tab-more">${icon("menu")}<span>More</span></button>`;
+  function tabbar({view}) {
+    const tabs = [["overview","Voyage","map"],["annual","Goals","target"],["week","Planner","calendar"],["money","Money","money"]];
+    return tabs.map(([hash, name, glyph]) => `<a href="#${hash}" data-k="tab-${hash}" ${hash === view || (hash === "annual" && ["habits","achievements","quarter"].includes(view)) || (hash === "week" && view === "dates") ? 'aria-current="page"' : ""}>${icon(glyph)}<span>${name}</span></a>`).join("") +
+      `<button data-menu data-k="tab-more" ${["review","journal","month"].includes(view) ? 'aria-current="page"' : ""}>${icon("menu")}<span>More</span></button>`;
   }
 
   root.Views = {icon, result, fundSum, overview, annual, quarter, month, habits, money, moneyLive, journal, GROUPS, tabs, sidebar, tabbar, where, route, shownAmount, inMonth};

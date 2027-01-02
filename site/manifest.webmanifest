@@ -1,0 +1,12 @@
+{
+  "id": "./",
+  "name": "Goalbook",
+  "short_name": "Goalbook",
+  "description": "Your goals, weekly plan and journal.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#082d39",
+  "background_color": "#eaf4f0",
+  "icons": [{"src":"icon.png","sizes":"1024x1024","type":"image/png"}]
+}

@@ -63,7 +63,9 @@ export async function prepare(config, remember = false) {
         if (again.user.uid !== user.uid || !token(again)) throw Error("Choose the same Google account.");
         return token(again);
       },
-      cloud: true, uid: user.uid, label: "Firebase for " + user.email,
+      cloud: true, uid: user.uid, label: user.email || "your Google account",
+      email: user.email || "Google account", displayName:user.displayName,
+      photo: /^https:\/\/lh[0-9]+\.googleusercontent\.com\//.test(user.photoURL) ? user.photoURL : null,
       read: () => current,
       connection: notify => db.onValue(db.ref(database, ".info/connected"), s => notify(s.val() === true)),
       async write(edit) {

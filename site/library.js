@@ -233,7 +233,7 @@ export async function openLibrary(plan, render, toast) {
     if (running || (client && pending())) { e.preventDefault(); e.returnValue=""; }
   });
   const shelf={
-    year:2027,controls,photoURL,readClip,watchPhotos,thumbnail:key=>urls.get(key),
+    year:2027,summary,controls,photoURL,readClip,watchPhotos,thumbnail:key=>urls.get(key),
     async refreshVideos() { rebuild(); },
     async localClip(key,blob) {
       if (blob && !/^video\/(mp4|quicktime|webm|x-m4v)(;|$)/i.test(blob.type)) throw Error("Choose an MP4, MOV or WebM video.");

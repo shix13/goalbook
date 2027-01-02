@@ -413,6 +413,30 @@ for (const view of ['money', 'month', 'journal']) {
 }
 
 (async () => {
+  const review = copy(seed);
+  review.weeks = {"2027-01-03":{top1:"Read a chapter",top2:"Return books",done2:true}};
+  review.events = [
+    {title:"Done",date:"2027-01-02",done:true},
+    {title:"Today",date:"2027-01-02"},
+    {title:"Tomorrow",date:"2027-01-03"},
+    {title:"Later",date:"2027-01-10"},
+    {title:"Invalid",date:"2027-02-31"},
+  ];
+  const {reminders} = await import("../site/account.js");
+  const alerts = reminders(review,"2027-01-02",context);
+  assert.deepEqual(Array.from(alerts, a => a.label),["Today","Tomorrow","Read a chapter","Review your week"]);
+  assert.equal(alerts[1].href,"#c2027-01-03");
+  review.weeks["2027-01-03"].checked = true;
+  assert.equal(reminders(review,"2027-01-02",context).length,3);
+  const page = render("overview","2027","all",review);
+  assert.ok(page.includes("week-card") && page.indexOf("week-card") < page.indexOf('class="hero"'));
+  assert.ok(page.includes("capsule-link") && !page.includes("data-letter="));
+  assert.match(render("annual","2027","all",{...review,goals:[]}),/Add your first goal/);
+  for (const view of ["overview","annual","quarter","week","dates","month","habits","journal","review","money","achievements"]) {
+    const nav = V.tabbar({view});
+    assert.equal((nav.match(/aria-current/g) || []).length,1,view);
+    assert.match(nav,/href="#annual"/);
+  }
   const {restorePlan} = await import('../site/backup.js');
   const current = {...copy(seed), goals: [], pet: {kind: 'cat', name: 'Teddy'}, notes: {'01': 'Keep me'}};
   assert.deepEqual(restorePlan({state: seed}, current, true), {...current, goals: seed.goals});

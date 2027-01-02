@@ -73,9 +73,10 @@
     if (locked) return; // the page these update has been cleared
     const el = $("save-status");
     if (kind === "saved" && document.querySelector('[data-money][aria-invalid="true"]')) kind = "invalid";
-    if (el.dataset.kind !== kind) el.textContent = STATUS[kind];
+    if (el.dataset.kind !== kind && !online?.status) el.textContent = STATUS[kind];
     el.dataset.kind = kind;
     el.title = kind === "rejected" && message ? `${STATUS_HELP.rejected} ${message}` : STATUS_HELP[kind];
+    online?.status?.(kind);
     if (kind === "rejected") toast(`That change could not be saved: ${message}`);
   }
 
@@ -232,6 +233,7 @@
     const oldText = caret ? active.value : "";
     const spot = key && $("main").contains(active) ? [...$("main").querySelectorAll("[data-k]")].indexOf(active) : -1;
     const sideways = document.querySelector(".matrix-wrap")?.scrollLeft || 0;
+    online?.paint?.();
     $("nav").innerHTML = V.sidebar(ctx);
     $("tabbar").innerHTML = V.tabbar(ctx);
     $("year-pill-slot").innerHTML = R.yearPill(ctx.cal);
@@ -510,6 +512,17 @@
       change(state.weeks[end] ??= {});
     });
   }
+  $("next-form").addEventListener("submit", event => {
+    event.preventDefault();
+    const end = Week.sunday(), text = $("next-text").value.trim();
+    const slot = [1, 2, 3].find(n => !String(store.state.weeks?.[end]?.[`top${n}`] || "").trim());
+    if (!text) return toast("Enter an action for this week.");
+    if (!slot) return toast("Your three priorities are full. Edit them in Planner first.");
+    weekUpdate(end, w => { w[`top${slot}`] = text; w[`done${slot}`] = false; });
+    $("next-dialog").close();
+    go("week");
+    toast("Priority added to this week");
+  });
   function addDaily(text) {
     text = String(text || "").trim().slice(0, 120);
     if (!text) { toast("Type a habit first."); return; }
@@ -735,6 +748,8 @@
     $("goal-target").value = t ? C.number(t.target) : "";
     $("goal-target").removeAttribute("aria-invalid");
     fillPick("goal-unit", "unit", t?.unit ?? "");
+    $("goal-tracking").open = !!t;
+    showTarget();
     $("goal-repeat").checked = false;
     $("goal-series").checked = false;
     editStart = goal ? {...formValues(), original: {text: goal.text}} : null;
@@ -744,6 +759,27 @@
     $("goal-text").focus();
   }
 
+  function showTarget() {
+    const suggestion = $("goal-suggestion");
+    const raw = $("goal-target").value.trim();
+    const match = $("goal-text").value.match(/(?:^|\s)([1-9]\d{0,5})\s+(books|pages|hours|km|workouts|days|trips|times)\b/i);
+    suggestion.hidden = !!editing || !!raw || !match;
+    if (!suggestion.hidden) {
+      suggestion.textContent = `Track ${match[1]} ${match[2].toLowerCase()}`;
+      suggestion.onclick = () => {
+        $("goal-target").value = match[1];
+        fillPick("goal-unit", "unit", match[2].toLowerCase());
+        $("goal-tracking").open = true;
+        showTarget();
+        $("goal-target").focus();
+      };
+    }
+    const original = editing && find(editing);
+    const count = original ? C.tracker(original, store.state)?.value : 0;
+    $("goal-preview").textContent = raw ? `${C.number(count || 0)} of ${raw} ${picked("goal-unit")}` : "Set a target to count small steps toward this goal.";
+  }
+  $("goal-form").addEventListener("input", showTarget);
+  $("goal-form").addEventListener("change", showTarget);
   $("goal-scope").addEventListener("change", event => {
     const select = event.target;
     fillPeriods(select.value, defaultPeriod(select.value));
@@ -769,6 +805,7 @@
     const {value: target, error: unreadable} = C.parseAmount($("goal-target").value);
     if (unreadable || (target !== null && !(target >= .01 && target <= 1e6))) {
       toast(unreadable ? "Count toward a number, like 12 or 10,000." : "Count toward something between 0.01 and 1,000,000.");
+      $("goal-tracking").open = true;
       $("goal-target").setAttribute("aria-invalid", "true");
       $("goal-target").focus();
       return;
@@ -925,6 +962,7 @@
       if (recovering) { location.reload(); return; }
       $("confirm-dialog").close();
       $("backup-dialog").close();
+      if (online) render();
       toast(online ? "Restored and saved in " + online.label : "Plan restored", async () => {
         try { await store.replace(previous, restoredRevision); toast("Back to how it was"); }
         catch (error) { toast(`Undo failed: ${error.message}. ${online ? "Use your downloaded backup." : "Use the newest snapshot instead."}`); }
@@ -1120,8 +1158,13 @@
     if (event.target.closest("[data-menu-close]")) { setMenu(false); return; }
     const link = event.target.closest("a[href^='#']");
     if (link) {
+      if (!toastUndo) hideToast();
       jumpTo = link.getAttribute("href") === location.hash ? null : link.dataset.jump || null;
-      if (link.getAttribute("href") === location.hash) { setMenu(false); scrollTo(0, 0); }
+      if (link.getAttribute("href") === location.hash) {
+        setMenu(false);
+        if (link.dataset.jump === "checkin") $("sunday")?.scrollIntoView({block:"start"});
+        else scrollTo(0, 0);
+      }
       return;
     }
     const button = event.target.closest("button");
@@ -1132,7 +1175,7 @@
     if (button.id === "toast-undo") { const undo = toastUndo; hideToast(); undo?.(); }
     else if (button.id === "add-goal") openGoal();
     else if (button.id === "search-button") openSearch();
-    else if (button.id === "save-status") toast(button.title);
+    else if (button.id === "save-status") online ? online.account() : toast(button.title);
     else if (button.id === "tips-button") {
       Tips.turn(!Tips.enabled());
       applyTips();
@@ -1198,6 +1241,12 @@
     }
     else if (d.profile !== undefined) welcome(true);
     else if (d.scene !== undefined) { scene = TIMES[(TIMES.indexOf(scene || Art.timeOfDay()) + 1) % TIMES.length]; render(); }
+    else if (d.nextStep) {
+      $("next-goal").textContent = find(d.nextStep).text;
+      $("next-text").value = "";
+      $("next-dialog").showModal();
+      $("next-text").focus();
+    }
     else if (d.add) openGoal(null, d.add);
     else if (d.edit) openGoal(d.edit);
     else if (d.filter) { filter = d.filter; render(); }
@@ -1482,10 +1531,11 @@
     $("welcome-currency").value = s.currency || (fresh ? Countries.LIST[place][1] || "USD" : "PHP");
     $("welcome-name").value = s.name || "";
     $("welcome-plan").hidden = !fresh;
+    if (fresh) $("welcome-form").querySelector('[value="blank"]').checked = true;
     $("welcome-title").textContent = fresh ? "Welcome to Goalbook" : "Make Goalbook yours";
     $("welcome-lead").textContent = fresh ? (online ? "Your plan saves in " + online.label + "." : "A private place for your goals this year. Everything stays on this computer.")
       : "Goalbook can now greet you by name and show money in your currency. Your plan stays exactly as it is.";
-    $("welcome-note").textContent = asked ? "Amounts already typed keep their value. Only how they are shown changes." : "You can change these later on the Money page.";
+    $("welcome-note").textContent = asked ? "Amounts already typed keep their value. Only how they are shown changes." : online ? "Edit your profile any time in Account & data." : "You can change these later on the Money page.";
     $("welcome-go").textContent = fresh ? "Start my year" : "Save";
     if (asked && !fresh) { $("welcome-title").textContent = "Name, country and currency"; $("welcome-lead").textContent = "How Goalbook greets you, and how it talks about money."; }
     welcoming = fresh;
@@ -1507,7 +1557,10 @@
       state.settings.currency = currency;
       state.settings.country = $("welcome-country").value;
       if (state.settings.welcome) state.settings.welcome = false;
-      if (blank) state.goals = [];
+      if (blank) {
+        state.goals = [];
+        if (online && !store.revision) state.daily = {habits: [], days: {}};
+      }
     });
     $("welcome-dialog").close();
     render();
@@ -1559,6 +1612,7 @@
       // These files can be newer than a server that was started before an update.
       if (online) {
         online.refresh = () => store.refresh();
+        online.mount({store, toast, welcome, openBackup, askReplace, confirmAction, exportJSON, setMenu});
         $("desktop-backup").hidden = $("desktop-snapshots").hidden = $("phone-button").hidden = true;
         $("online-backup").hidden = false;
         $("import-data").accept = ".json,application/json";
@@ -1598,7 +1652,7 @@
       }
       Letters.start(tools);
       route();
-      welcome();
+      if (!online?.offerGuest?.()) welcome();
       if (loaded.recovered) {
         $("notice-text").textContent = loaded.recovered;
         $("banner-notice").hidden = false;

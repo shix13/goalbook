@@ -1,30 +1,16 @@
-<style>
-/* The planner's main{max-width} would stop this backdrop short on wide screens. */
-#gate{max-width:none;margin:0;color:var(--ink);background:url(../home.svg) 7% 88%/clamp(120px,20vw,330px) no-repeat,url(../light.svg) 93% 88%/clamp(120px,20vw,330px) no-repeat,linear-gradient(#c2edf9,#e4f8ee 42%,#fff3cc 66%,#62c1c4 66.1%,#2b7f92)}
-#gate .gate-card{width:min(440px,100%);padding:34px;text-align:center;box-shadow:0 24px 70px #06283540}
-#gate img{margin:0 auto 14px}
-#gate h1{font-size:36px;line-height:1.05}
-#gate .button{min-height:56px;font-size:17px}
-#gate #guest{min-height:64px;margin-top:4px;border-radius:32px;font-size:20px;background:linear-gradient(#ffdc6b,#ffc42e);color:#073441;box-shadow:inset 0 2px 0 #fff8,0 5px 0 #c9860f,0 14px 26px #a8690040}
-#gate #guest:active{transform:translateY(4px);box-shadow:inset 0 2px 0 #fff8,0 1px 0 #c9860f}
-#gate #google{margin-top:0;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--edge)}
-#gate small{display:block;margin:15px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
-#cloud{margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}
-#gate .link{display:inline-block;margin-top:18px}
-@media(max-width:700px){#gate{background-size:0,0,auto}#gate .gate-card{padding:26px 20px}}
-</style>
 <main class="gate" id="gate">
   <div class="gate-card">
     <img src="icon.png" width="68" height="68" alt="">
     <h1>Start your 2027 voyage</h1>
-    <p class="gate-text">Free. No install, no account needed.</p>
-    <button id="guest" class="button">Start planning <span aria-hidden="true">→</span></button>
-    <small>Saves your plan in this browser only. Anyone using this browser profile can see it, and clearing site data removes it.</small>
+    <p class="gate-text">Choose where your plan will live.</p>
     <div id="cloud" hidden>
-      <label class="drive-choice"><input type="checkbox" id="include-drive"> Back up my Goalbook photos and videos to my Google Drive</label>
+      <label class="drive-choice"><input type="checkbox" id="include-drive"> Also back up photos and videos to Google Drive</label>
       <button id="google" class="button">Continue with Google</button>
-      <small>Saves your plan, including money and journal entries, in Firebase across devices. Project administrators can access this data. This browser remembers your sign-in and keeps unsaved drafts locally. Sign out before sharing this device.</small>
+      <small>Sync across devices. This browser remembers your sign-in. Sign out on shared devices.</small><details><summary>How your data is stored</summary><small>Firebase stores your plan, including finances and journal entries. Project administrators can read it. Unsaved drafts stay in this browser.</small></details>
     </div>
+    <button id="guest" class="button">Plan on this device <span aria-hidden="true">→</span></button>
+    <small>No account needed. Anyone with this browser profile can open your plan. Clearing site data removes it. Connect Google later in Account &amp; data.</small>
+    <p id="login-progress" role="status"></p>
     <p id="error" role="alert" class="pin-error"></p>
     <a class="link" href="../">Back to Goalbook</a>
   </div>
