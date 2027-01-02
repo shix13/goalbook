@@ -34,7 +34,10 @@ export function restorePlan(data, current, goalsOnly) {
       ("currency" in settings && !/^[A-Z]{3}$/.test(settings.currency)) ||
       ("name" in settings && !text(settings.name)) ||
       !Array.isArray(events) || !events.every(e => item(e) && text(e.title) && text(e.date) && text(e.time ?? "")) ||
-      !mapOf(accounts, kinds => mapOf(kinds, list => Array.isArray(list) && list.every(a => item(a) && text(a.name) && Number.isFinite(a.amount)))) ||
+      !mapOf(accounts, (kinds, period) => (month(period) || period === "00") && mapOf(kinds, (list, kind) =>
+        (["cash","fund","invested","debt","income","added"].includes(kind) || (period === "00" && kind === "expenses")) &&
+        Array.isArray(list) && list.every(a => item(a) && text(a.name) &&
+        (!("provider" in a) || (text(a.provider) && a.provider.length <= 60)) && Number.isFinite(a.amount)))) ||
       !mapOf(weeks, week => mapOf(week, v => text(v) || amount(v) || typeof v === "boolean")) ||
       !record(daily) || !Array.isArray(daily.habits ?? []) || !(daily.habits ?? []).every(h => item(h) && text(h.text)) ||
       !mapOf(daily.days ?? {}, day => mapOf(day, v => v === true)) ||

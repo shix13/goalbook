@@ -298,6 +298,9 @@
       typical: covered ? Math.round(spans.reduce((sum, x) => sum + x.spent, 0) / covered) : null};
   }
 
+  const accountKey = (period, kind) => period === "00"
+    ? ({cash:"cashStart", fund:"fundStart", invested:"investedStart", debt:"debtStart", added:"investMonthly", income:"income", expenses:"expenses"})[kind]
+    : kind === "fund" ? "emergencyFund" : kind;
   const accountTotal = list => round(list.reduce((sum, a) => sum + (a.amount || 0), 0));
 
   /* Changing the usual investment later must not rewrite months that were already checked in. */
@@ -306,7 +309,13 @@
     if (!known(usual)) return;
     for (let month = 1; month <= Number(upTo); month++) {
       const entry = (state.finances[mkey(month)] ??= {});
-      if (!known(entry.added)) entry.added = usual;
+      if (!known(entry.added)) {
+        entry.added = usual;
+        const transfers = state.accounts?.["00"]?.added;
+        if (transfers?.length && accountTotal(transfers) === usual) {
+          (state.accounts[mkey(month)] ??= {}).added = clone(transfers);
+        }
+      }
     }
   }
 
@@ -519,8 +528,8 @@
           if (!list.length) continue;
           kinds[kind] = list;
           // Two devices may each have changed an account, so the total is added up again.
-          if (period === "00") (out.settings ??= {})[`${kind}Start`] = accountTotal(list);
-          else (out.finances[period] ??= {})[kind === "fund" ? "emergencyFund" : kind] = accountTotal(list);
+          if (period === "00") (out.settings ??= {})[accountKey(period, kind)] = accountTotal(list);
+          else (out.finances[period] ??= {})[accountKey(period, kind)] = accountTotal(list);
         }
         if (Object.keys(kinds).length) out.accounts[period] = kinds;
       }
@@ -558,7 +567,7 @@
   }
 
   root.Core = {MONTHS, THEMES, QUARTERS, SPANS, mkey, quarterOf, esc, clone, same, count, percent, plural,
-    calendar, yearOf, fund, isFundGoal, FUND_MONTHS, isoDate, parseAmount, money, shortMoney, number, sample, tracker, presetFor, setDone, stepCounter, setCounter, choices, mergeText, syncLinked, moneySummary, books, accountTotal, freezeInvested, merge,
+    calendar, yearOf, fund, isFundGoal, FUND_MONTHS, isoDate, parseAmount, money, shortMoney, number, sample, tracker, presetFor, setDone, stepCounter, setCounter, choices, mergeText, syncLinked, moneySummary, books, accountKey, accountTotal, freezeInvested, merge,
     setCurrency, currency: () => currency, symbol: () => symbol,
     setMasked: on => { masked = on; }, isMasked: () => masked, setCarried: value => { carried = value; }, carried: () => carried};
 })(globalThis);

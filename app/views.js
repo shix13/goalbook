@@ -183,7 +183,7 @@
   const shownAmount = value => value === null || value === undefined ? "" : C.number(value);
   const MAY_STAY = new Set(["emergencyFund", "invested", "debt"]);
   function amountField(month, key, label, value, {compact = false, spoken = "", hint = "", placeholder = "", state = null} = {}) {
-    const id = `money-${month}-${key}`, added = state && root.Accounts.listed(state, month, key), kind = added && Object.keys(root.Accounts.KINDS).find(k => Object.values(root.Accounts.KINDS[k]).includes(key));
+    const id = `money-${month}-${key}`, added = state && root.Accounts.listed(state, month, key), kind = added && root.Accounts.kindOf(month, key);
     return `<div class="field ${compact ? "compact" : ""}"><label for="${id}">${esc(label)}</label><div class="amount"><span aria-hidden="true">${esc(C.symbol())}</span>` +
       `<input id="${id}" data-k="${id}" data-money="${key}" data-month="${month}" inputmode="decimal" autocomplete="off" value="${shownAmount(value)}" placeholder="${esc(placeholder)}" ${added ? `readonly title="Added up from your accounts" data-add-up="${month === "target" ? "00" : month}" data-kind="${kind}"` : ""} ${spoken ? `aria-label="${esc(spoken)}"` : ""} aria-describedby="${hint ? `${id}-hint ` : ""}${id}-error"></div>` +
       `${state && !compact ? root.Accounts.button(state, month, key, label) : ""}${hint ? `<small class="field-hint" id="${id}-hint">${esc(hint)}</small>` : ""}<small class="field-error" id="${id}-error"></small></div>`;
@@ -397,9 +397,9 @@
     return head("Money", "Two numbers a month. Goalbook does the math.") +
       routine(state, cal) + (setUp ? "" : start) + `<div id="money-live">${moneyLive(state, narrow, cal)}</div>` + (setUp ? start : "") +
       `<div class="aims"><section class="panel targets">${sectionTitle("What you're aiming for")}<p class="lede">Optional. They draw the target line on your charts.</p><div class="target-fields">` +
-      amountField("target", "netWorth", `Net worth by December ${cal.year}`, t.netWorth, {hint: "Everything you have, minus what you owe.", placeholder: "No target yet"}) + amountField("target", "income", "Take-home pay per month", t.income, {hint: "What you'd like to earn, not what you earn now.", placeholder: "No target yet"}) + `</div></section>` +
+      amountField("target", "netWorth", `Net worth by December ${cal.year}`, t.netWorth, {hint: "Everything you have, minus what you owe.", placeholder: "No target yet"}) + amountField("target", "income", "Take-home pay per month", t.income, {state, hint: "What you'd like to earn, not what you earn now.", placeholder: "No target yet"}) + `</div></section>` +
       `<section class="panel targets fund-setup">${sectionTitle("Your emergency fund goal")}<p class="lede">If your pay stopped tomorrow, what would you still have to pay each month? Count rent or mortgage, food, bills, transport and loans. Leave out eating out, shopping and trips.</p>` +
-      amountField("target", "expenses", "Must-pay costs per month", state.settings?.expenses, {placeholder: "Worked out for you"}) + `<p class="fund-sum" id="fund-sum" aria-live="polite">${fundSum(state)}</p></section></div>` +
+      amountField("target", "expenses", "Must-pay costs per month", state.settings?.expenses, {state, placeholder: "Worked out for you"}) + `<p class="fund-sum" id="fund-sum" aria-live="polite">${fundSum(state)}</p></section></div>` +
       `<details class="panel ledger-box"><summary><h2>Edit past months</h2><span class="hint">All 12 check-ins in one table</span></summary><p class="lede">Blank fund or debt means no change.</p><div class="ledger"><div class="ledger-head" aria-hidden="true"><span>Month</span>${columns.map(([, name]) => `<span>${name}</span>`).join("")}</div>${MONTHS.map((m, i) => {
         const key = mkey(i + 1), f = state.finances[key] || {};
         return `<div class="ledger-row"><b>${m}</b>${columns.map(([field, name]) => amountField(key, field, name, f[field], {compact: true, state, spoken: `${m} ${name.toLowerCase()}`, placeholder: field === "invested" ? "auto" : MAY_STAY.has(field) ? "same" : ""})).join("")}</div>`;

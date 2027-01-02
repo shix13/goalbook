@@ -253,10 +253,23 @@ html.covered::after{content:"Checking the connection to your laptop\2026";positi
 .add-up .icon{width:15px;height:15px}
 .amount input[readonly]{cursor:pointer}
 .account-rows{display:grid;gap:8px;margin:12px 0}
-.account-row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 40px;gap:3px 8px;align-items:center}
+#accounts-dialog{width:min(740px,calc(100% - 24px))}
+.account-row{display:grid;grid-template-columns:1fr 1.15fr 1fr 40px;gap:8px;align-items:end}
+.account-row label{display:grid;gap:5px;font-size:14px;font-weight:650;min-width:0}
+.account-row input{font-size:16px;font-weight:400}
+.account-row .amount{min-width:0}
+.account-row .round{margin-bottom:2px}
+@media(max-width:700px){
+  #accounts-dialog{padding:16px}
+  .account-row{grid-template-columns:minmax(0,1fr) 40px}
+  .account-row label{grid-column:1/-1}
+  .account-row label:first-child{grid-column:1}
+  .account-row .round{grid-column:2;grid-row:1}
+  .account-row+.account-row{padding-top:12px;border-top:1px solid var(--line)}
+}
 #accounts-dialog .account-row input{margin:0}
 #accounts-dialog .account-row .amount input{min-height:42px;border:0;background:none;box-shadow:none}
-.account-row small{grid-column:2/-1;color:var(--muted);font-size:13px}
+.account-row small{grid-column:1/-1;color:var(--muted);font-size:13px}
 .accounts-sum{display:flex;align-items:baseline;justify-content:space-between;margin-top:16px;padding:12px 15px;border-radius:13px;background:var(--raised)}
 .accounts-sum b{font:750 25px/1.1 Bricolage,sans-serif}
 .market{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:15px}

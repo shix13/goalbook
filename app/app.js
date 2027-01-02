@@ -1270,7 +1270,11 @@
     else if (d.repeatIncome) {
       const last = Object.keys(store.state.finances).filter(m => m < d.repeatIncome && (store.state.finances[m].income ?? null) !== null).sort().pop();
       if (!last) return;
-      store.update(state => { (state.finances[d.repeatIncome] ??= {}).income = state.finances[last].income; });
+      store.update(state => {
+        (state.finances[d.repeatIncome] ??= {}).income = state.finances[last].income;
+        const sources = state.accounts?.[last]?.income;
+        if (sources) (state.accounts[d.repeatIncome] ??= {}).income = C.clone(sources);
+      });
       render();
       toast("Pay saved");
     }

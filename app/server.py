@@ -122,17 +122,18 @@ def validate_accounts(accounts):
     """Optional lists behind the money totals, by month. "00" is the starting point."""
     if not isinstance(accounts, dict) or not set(accounts).issubset(MONTHS | {"00"}):
         raise ValueError("Invalid accounts")
-    for kinds in accounts.values():
-        if not isinstance(kinds, dict) or not set(kinds).issubset({"cash", "fund", "invested", "debt"}):
+    for period, kinds in accounts.items():
+        if not isinstance(kinds, dict) or not set(kinds).issubset({"cash", "fund", "invested", "debt", "income", "added", "expenses"}) or ("expenses" in kinds and period != "00"):
             raise ValueError("Invalid accounts")
         for kind, items in kinds.items():
             if not isinstance(items, list) or len(items) > 200:  # roomier than the screen, for merging
                 raise ValueError("Invalid accounts")
             seen = set()
             for item in items:
-                if (not isinstance(item, dict) or set(item) != {"id", "name", "amount"} or not isinstance(item["id"], str) or
+                if (not isinstance(item, dict) or set(item) - {"provider"} != {"id", "name", "amount"} or
+                        not isinstance(item.get("provider", ""), str) or len(item.get("provider", "")) > 60 or not isinstance(item["id"], str) or
                         not re.fullmatch(r"[A-Za-z0-9-]{1,80}", item["id"]) or item["id"] in seen or not isinstance(item["name"], str) or
-                        not item["name"].strip() or len(item["name"]) > 40 or not is_number(item["amount"], -1e12 if kind == "cash" else 0, 1e12)):
+                        not item["name"].strip() or len(item["name"]) > 40 or not is_number(item["amount"], -1e12 if kind == "cash" or (kind == "added" and period != "00") else 0, 1e12)):
                     raise ValueError("Invalid account")
                 seen.add(item["id"])
     return accounts
