@@ -43,7 +43,7 @@ for name, source in [("online.js", online), ("connect.js", Path("site/connect.js
         source = source.replace("./" + dependency, "./" + version(dependency))
     (out / name).write_text(source)
 (out / "connect.html").write_text(Path("site/connect.html").read_text().replace('src="connect.js"', f'src="{version("connect.js")}"'))
-for name in ("tips.js", "week.js", "online.js", "memories.js", "letters.js", "videos.js", "core.js", "views.js", "extras.css", "pet.js", "pet.css", "store.js", "style.css"):
+for name in ("accounts.js", "tips.js", "week.js", "online.js", "memories.js", "letters.js", "videos.js", "core.js", "views.js", "extras.css", "pet.js", "pet.css", "store.js", "style.css"):
     html = html.replace(f'"{name}"', f'"{version(name)}"')
 (out / "index.html").write_text(html)
 config = json.loads(os.environ.get("GOALBOOK_FIREBASE") or "null")

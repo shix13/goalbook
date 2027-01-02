@@ -126,6 +126,51 @@ assert.equal(C.calendar(new Date(2028, 0, 1)).phase, 'after');
   assert.match(render('money'), /MP2/); assert.doesNotMatch(render('money'), /Essentials/);
 }
 
+// Itemized balances are snapshots. Moving cash cannot create spending.
+{
+  const A = context.Accounts;
+  const state = {settings:{name:"A",cashStart:100,fundStart:50,investedStart:1000},
+    accounts:{"00":{cash:[{id:"a",provider:"BPI",name:"Payroll",amount:100,color:"blue"}],
+      fund:[{id:"b",provider:"Maya",name:"Reserve",amount:50}]}},
+    finances:{"01":{income:100,invested:1150,added:100},"02":{added:-100,invested:1020},"04":{invested:1090}}};
+  const before = A.snapshot(state);
+  const [cash,fund] = A.entries(state,"01");
+  assert.throws(()=>A.transfer(state,"01",cash,cash,2));
+  assert.throws(()=>A.transfer(state,"01",cash,fund,101));
+  assert.throws(()=>A.transfer(state,"01",cash,fund,-1));
+  assert(C.same(A.snapshot(state),before));
+  A.transfer(state,"01",cash,fund,20.25);
+  assert.equal(state.finances["01"].cash,79.75);
+  assert.equal(state.finances["01"].emergencyFund,70.25);
+  assert.equal(C.books(state).rows["01"].spent,0);
+  assert.equal(C.books(state).rows["01"].rate,100);
+  assert.equal(C.books(state).rows["01"].gain,50);
+  assert.equal(C.books(state).rows["02"].gain,-30);
+  assert.equal(C.books(state).rows["04"].gain,undefined);
+  assert.equal(A.entries(state,"01")[0].delta,-20.25);
+  assert.equal(A.entries(state,"01")[0].a.color,"blue");
+  assert.equal(A.entries(state,"02")[0].delta,null);
+  assert.throws(()=>A.transfer(state,"01",cash,fund,10));
+  assert(A.duplicate([cash.a,{...cash.a,provider:" bPi ",name:" payroll "}]));
+  assert(!A.duplicate([cash.a,{...cash.a,provider:"GCash"}]));
+  state.accounts["01"].added = [{id:"z",name:"Withdrawal",amount:-100}];
+  assert.equal(A.earlier(state,"02","added"),null);
+  state.accounts["00"].added = [{id:"x",name:"Monthly",amount:40}];
+  assert.equal(A.earlier(state,"02","added").list[0].amount,40);
+  state.finances["02"].cash = 90;
+  assert(!A.entries(state,"02").some(e => e.kind === "cash"));
+  state.settings.name = "B";
+  state.notes = {"01":"Keep"};
+  A.restore(state,before);
+  assert.equal(state.settings.name,"B");
+  assert.equal(state.notes["01"],"Keep");
+  assert(C.same(before,A.snapshot(state)));
+  C.setMasked(true);
+  assert.doesNotMatch(A.dashboard(state),/100|50\.00/);
+  C.setMasked(false);
+}
+
+
 /* Accounts add up, and two devices changing different accounts both count */
 {
   const A = context.Accounts, base = copy(seed);
@@ -464,6 +509,10 @@ for (const view of ['money', 'month', 'journal']) {
   const current = {...copy(seed), goals: [], pet: {kind: 'cat', name: 'Teddy'}, notes: {'01': 'Keep me'}};
   assert.deepEqual(restorePlan({state: seed}, current, true), {...current, goals: seed.goals});
   assert.deepEqual(restorePlan(seed, current, false), seed);
+  const colored = {...seed,accounts:{"00":{fund:[{id:"a",provider:"Maya",name:"Fund",amount:100,color:"blue"}]}}};
+  assert.deepEqual(restorePlan(colored,current,false),colored);
+  colored.accounts["00"].fund[0].color = "bad";
+  assert.throws(()=>restorePlan(colored,current,false));
   assert.throws(() => restorePlan({...seed, year: 2028}, current, true));
   assert.throws(() => restorePlan({...seed, goals: [seed.goals[0], seed.goals[0]]}, current, true));
   assert.throws(() => restorePlan({...seed, pet: {kind: 'unknown'}}, current, false));
@@ -479,6 +528,17 @@ for (const view of ['money', 'month', 'journal']) {
   };
   const memory = {length: 0, key: () => null, getItem: () => null, setItem() {}, removeItem() {}};
   const open = () => new GoalStore({fetcher, storage: memory, onChange() {}, onStatus() {}});
+  {
+    const first = open(), stale = open();
+    await first.load();
+    await stale.load();
+    await first.commitTogether(s => {s.notes["01"]="first";});
+    await assert.rejects(stale.commitTogether(s => {s.notes["01"]="second";}),/Plan changed/);
+    assert.equal(disk.state.notes["01"], "first");
+    first.wipe();
+    stale.wipe();
+    disk = {revision:0,state:copy(seed)};
+  }
   const drafts = new Map();
   const storage = {
     get length() { return drafts.size; }, key: i => [...drafts.keys()][i],

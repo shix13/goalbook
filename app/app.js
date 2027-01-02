@@ -240,7 +240,9 @@
     setTimeout(checkRewards, 0);
     const draft = [...document.querySelectorAll("#date-form input")].map(input => [input.id, input.value]);
     const unreadable = [...document.querySelectorAll('[data-money][aria-invalid="true"]')].map(el => [el.id, el.value, $(`${el.id}-error`).textContent]);
+    const performanceOpen = document.querySelector(".performance[open]");
     paintMain(V.tabs(ctx) + V[view](ctx));
+    if (performanceOpen && document.querySelector(".performance")) document.querySelector(".performance").open = true;
     online?.media?.watchPhotos();
     Pet.sync(store.state);
     $("toy-room")?.refreshPet?.();
@@ -1270,6 +1272,7 @@
     else if (d.repeatIncome) {
       const last = Object.keys(store.state.finances).filter(m => m < d.repeatIncome && (store.state.finances[m].income ?? null) !== null).sort().pop();
       if (!last) return;
+      Accounts.remember(store.state,"repeat income");
       store.update(state => {
         (state.finances[d.repeatIncome] ??= {}).income = state.finances[last].income;
         const sources = state.accounts?.[last]?.income;
@@ -1344,6 +1347,7 @@
     // Changed since this field last touched it, so by another device: that is now the value to go back to.
     if (!amountBefore.has(el.id) || (amountSeen.has(el.id) && amountSeen.get(el.id) !== stored)) amountBefore.set(el.id, stored);
     amountSeen.set(el.id, stored);
+    if (!el.dataset.typed) Accounts.remember(store.state, el.labels[0]?.textContent || el.dataset.money);
     el.dataset.typed = "1";
     const {value, error} = checkAmount(el);
     el.setAttribute("aria-invalid", String(!!error));
@@ -1382,7 +1386,9 @@
     if (!box || !store.state) return;
     const html = V.moneyLive(store.state, phone.matches, calendar());
     if (box.innerHTML === html || box.contains(document.activeElement)) return;
+    const expanded = box.querySelector(".performance[open]");
     box.innerHTML = html;
+    if (expanded && box.querySelector(".performance")) box.querySelector(".performance").open = true;
   }
 
   document.addEventListener("focusout", event => {
@@ -1595,7 +1601,7 @@
     const tools = {store, render, toast, download};
     Memories.start(tools);
     Years.start(tools);
-    Accounts.start(tools);
+    Accounts.start({...tools,confirmAction});
     setMenu(false);
     if (/Mac|iPhone|iPad/.test(navigator.platform)) $("search-key").textContent = "⌘ K";
     try {

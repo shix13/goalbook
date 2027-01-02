@@ -178,6 +178,35 @@
       this.timer = setTimeout(() => this.save(), delay);
     }
 
+    // A transfer must land as a pair. Never merge its two legs independently after a conflict.
+    async commitTogether(change) {
+      if (this.busy || this.replacing || this.unsettled || this.stopped)
+        throw Error("Wait for saving to finish and try again.");
+      const original = clone(this.state), next = clone(original);
+      change(next);
+      this.busy = true;
+      this.onStatus("saving");
+      try {
+        const result = await this.request("/api/state", {revision:this.revision, save:random(), state:next});
+        this.revision = result.revision;
+        this.base = next;
+        this.state = same(this.state,original) ? clone(next) : merge(original,this.state,next);
+        this.onEdit();
+        this.channel?.postMessage("saved");
+        if (!this.dirty) this.onStatus("saved");
+      } catch (error) {
+        if (error.status !== 400) this.unsure = true;
+        this.onStatus(error.status === 400 ? "rejected" : "offline",error.message);
+        throw Error(error.status === 409 ? "Plan changed. Review the latest balances first." :
+          "Could not confirm the save. Check balances before trying again.");
+      } finally {
+        this.busy = false;
+        if (this.unsure) void this.refresh();
+        else if (this.dirty) this.schedule();
+      }
+    }
+
+
     async save() {
       clearTimeout(this.timer);
       if (this.busy || this.replacing || this.stopped || !this.state) return;
@@ -299,6 +328,7 @@
         // Save pending edits first so the snapshot contains them.
         if (this.dirty) revision = (await this.request("/api/state", {revision, state: previous})).revision;
         await this.request("/api/state", {revision, state: next, replace: true});
+        this.onMoneyReset?.();
         await this.reload();
         return previous;
       } finally {

@@ -260,6 +260,10 @@
         now.investedFrom ??= 0;
         now.investedMoved = round(now.investedMoved + moved);
       } else if (known(f.invested)) now.investedFrom = f.invested; // there all along, so not a gain
+      if (known(f.invested) && known(now.invested) && now.investedOn === month - 1) {
+        row.gain = round(f.invested - now.invested - moved);
+      }
+      if (known(f.invested)) row.portfolio = f.invested;
       if (known(f.invested)) now.investedOn = month;
       if (known(f.invested)) now.invested = f.invested;
       else if (moved) now.invested = Math.max(0, round((now.invested || 0) + moved));
@@ -286,7 +290,7 @@
       const span = {months, income, saved, spent, monthly: Math.round(spent / months.length)};
       spans.push(span);
       // Skipped check-ins share the total evenly.
-      for (const key of months) Object.assign(rows[key], {span, spent: span.monthly, saved: round(saved / months.length)});
+      for (const key of months) Object.assign(rows[key], {span, spent: span.monthly, saved: round(saved / months.length), rate: income > 0 ? round(saved / income * 100) : null});
     }
     const all = Object.entries(rows), latest = key => all.filter(([, r]) => known(r[key])).pop();
     const worth = latest("netWorth"), spent = latest("spent"), savings = all.filter(([, r]) => known(r.saved));

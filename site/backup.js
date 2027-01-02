@@ -37,6 +37,7 @@ export function restorePlan(data, current, goalsOnly) {
       !mapOf(accounts, (kinds, period) => (month(period) || period === "00") && mapOf(kinds, (list, kind) =>
         (["cash","fund","invested","debt","income","added"].includes(kind) || (period === "00" && kind === "expenses")) &&
         Array.isArray(list) && list.every(a => item(a) && text(a.name) &&
+        (!("color" in a) || ["teal","blue","plum","gold","coral"].includes(a.color)) &&
         (!("provider" in a) || (text(a.provider) && a.provider.length <= 60)) && Number.isFinite(a.amount)))) ||
       !mapOf(weeks, week => mapOf(week, v => text(v) || amount(v) || typeof v === "boolean")) ||
       !record(daily) || !Array.isArray(daily.habits ?? []) || !(daily.habits ?? []).every(h => item(h) && text(h.text)) ||

@@ -226,9 +226,9 @@ class Integration(unittest.TestCase):
         self.assertEqual(self.req("/api/pin/lock",{"everywhere":True},{"X-Goal-Key":key})[0],200)
         self.assertEqual(self.req("/api/state",headers={"X-Goal-Key":key})[0],401)
     def test_accounts(self):
-        good=[{"id":"a","name":"GCash","amount":12.5},{"id":"b","name":"Savings","provider":"BPI","amount":30}]
+        good=[{"id":"a","name":"GCash","amount":12.5},{"id":"b","name":"Savings","provider":"BPI","amount":30,"color":"blue"}]
         for value,code in (({"00":{"cash":good,"expenses":good,"income":good,"added":good},"09":{"invested":good,"added":[dict(good[0],amount=-1)]}},200),
-                           ({"01":{"cash":[dict(good[0],provider=5)]}},400),({"00":{"added":[dict(good[0],amount=-1)]}},400),
+                           ({"01":{"cash":[dict(good[0],color="bad")]}},400),({"01":{"cash":[dict(good[0],provider=5)]}},400),({"00":{"added":[dict(good[0],amount=-1)]}},400),
                            ({"13":{"cash":good}},400),({"01":{"gold":good}},400),({"01":{"cash":good+good}},400),
                            ({"01":{"debt":[{"id":"a","name":"Card","amount":-1}]}},400),({"01":{"cash":[{"id":"a","name":" ","amount":1}]}},400),({"01":{"cash":[{"id":"a","name":"x","amount":"5"}]}},400)):
             now=json.loads(self.req("/api/state")[1]);now["state"]["accounts"]=value

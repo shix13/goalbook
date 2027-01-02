@@ -36,3 +36,17 @@ Run `node tests/test_drive.mjs` for offline protocol tests. To verify a deployme
 The profile button opens preferences, save status, and Privacy & recovery. Clear plan data resets the selected 2027 plan after confirmation and starts an unencrypted JSON download. Check that the backup was saved. Undo is available immediately. Clearing a plan keeps media, the Google account, other devices’ unsynced drafts and separate browser plans. Close other tabs and finish syncing first.
 
 The bell lists unfinished calendar items through the next seven days, this week's open priorities and the weekly check-in. These reminders appear inside Goalbook. A browser that offers installation shows Install Goalbook in Account & data. On iOS use Share, then Add to Home Screen. Once the service worker has installed, browser plans reopen offline. Signed-in plans require a connection to reopen. If connectivity drops during editing, leave the tab open until the save indicator confirms success. Only public app files go into the offline cache.
+
+## Money
+
+List accounts under any balance. Use a nickname, a provider and a color. A named row needs an amount, including zero for an empty account. Matching names and providers trigger a duplicate check. Account numbers and credentials are unnecessary.
+
+Closing the editor keeps unfinished rows in unencrypted local browser storage for that plan, year, month and category. Reopen the same editor to continue. Save total applies the entries. Discard removes the draft. Drafts stay on this device, including after sign-out, and require browser storage. If the underlying balances have changed, the editor leaves the older draft unapplied. The desktop PIN and paired phone editions do not persist unfinished account forms.
+
+Choose a month in Accounts. A date next to a balance tells you when it was last entered. Comparisons use the same account ID, so keep the original row when updating a balance. A manually entered aggregate supersedes an older breakdown. Only usual monthly investment contributions carry forward into the next transfer form.
+
+Transfer records a move between two listed cash or emergency fund balances for the selected period. It does not initiate a bank payment. Choosing Starting point changes opening balances. Later explicit snapshots remain unchanged. Cloud transfers and history restores require a confirmed save. History covers the last 20 Money edits in the open tab and clears on reload. Restoring replaces all monetary entries and targets in this year while preserving other plan data. Export a plan backup for longer retention.
+
+Savings rate divides savings by positive income across the check-in period. Skipped months share the rate for that period. Monthly gain compares adjacent investment valuations after subtracting net deposits. It is a currency amount. A missing prior valuation leaves a gap.
+
+The provider icons bundled in extras.css come from the public site icons of [BPI](https://www.bpi.com.ph/), [Maya](https://www.maya.ph/), [GoTyme](https://www.gotyme.com.ph/), [GCash](https://gcash.com/), [Metrobank](https://www.metrobank.com.ph/) and [Tonik](https://tonikbank.com/). Other names use initials. Choosing a bank makes no requests to that bank.

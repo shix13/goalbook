@@ -273,18 +273,21 @@
   }
 
   function chart(state, books, key, title, target, kind, narrow) {
-    const wide = (kind === "line" || key === "saved") && !narrow;
+    const wide = (kind === "line" || key === "saved" || key === "rate") && !narrow;
     if (C.isMasked()) return `<figure class="panel chart chart-${key}"><figcaption>${esc(title)}</figcaption><p class="chart-hidden">Amounts hidden</p></figure>`;
     const W = wide ? 1000 : narrow ? 350 : 480, H = wide ? 300 : 250, L = 62, R = 22, T = 26, B = 36;
     const values = MONTHS.map((_, i) => books.rows[mkey(i + 1)][key] ?? null), known = values.filter(v => v !== null);
-    const top = Math.max(0, target || 0, ...known), low = Math.min(0, ...known), raw = ((top - low) * 1.08 || 100000) / 4;
+    const percent = key === "rate", empty = percent ? 100 : 100000;
+    const tick = percent ? v => C.number(v) + "%" : C.shortMoney;
+    const format = percent ? tick : C.money;
+    const top = Math.max(0, target || 0, ...known), low = Math.min(0, ...known), raw = ((top - low) * 1.08 || empty) / 4;
     const magnitude = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].find(x => x * magnitude >= raw) * magnitude;
-    const min = Math.floor(low / step), max = Math.max(min + 1, Math.ceil((top * 1.08 || (low ? 0 : 100000)) / step));
+    const min = Math.floor(low / step), max = Math.max(min + 1, Math.ceil((top * 1.08 || (low ? 0 : empty)) / step));
     const y = v => T + (H - T - B) * (max - v / step) / (max - min), slot = (W - L - R) / 12, x = i => L + slot * (i + .5);
     let out = "";
-    for (let i = min; i <= max; i++) out += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(i * step)}" y2="${y(i * step)}"/><text class="axis" x="${L - 8}" y="${y(i * step) + 4}" text-anchor="end">${C.shortMoney(i * step)}</text>`;
+    for (let i = min; i <= max; i++) out += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(i * step)}" y2="${y(i * step)}"/><text class="axis" x="${L - 8}" y="${y(i * step) + 4}" text-anchor="end">${tick(i * step)}</text>`;
     MONTHS.forEach((m, i) => { out += `<text class="axis" x="${x(i)}" y="${H - 12}" text-anchor="middle">${wide ? m.slice(0, 3) : m[0]}</text>`; });
-    if (target) out += `<line class="target" x1="${L}" x2="${W - R}" y1="${y(target)}" y2="${y(target)}"/><text class="target-label" x="${W - R}" y="${y(target) - 7}" text-anchor="end">Target ${C.shortMoney(target)}</text>`;
+    if (target) out += `<line class="target" x1="${L}" x2="${W - R}" y1="${y(target)}" y2="${y(target)}"/><text class="target-label" x="${W - R}" y="${y(target) - 7}" text-anchor="end">Target ${tick(target)}</text>`;
     const last = values.reduce((found, v, i) => v === null ? found : i, -1);
     if (kind === "line") {
       const points = values.map((v, i) => v === null ? null : [x(i), y(v)]).filter(Boolean);
@@ -297,10 +300,10 @@
         out += `<path class="column" d="M${left} ${zero}V${end + dir * r}Q${left} ${end} ${left + r} ${end}H${left + w - r}Q${left + w} ${end} ${left + w} ${end + dir * r}V${zero}Z"/>`;
       });
     }
-    if (last >= 0) out += `<text class="value-label" x="${Math.min(x(last), W - R - 30)}" y="${y(values[last]) + (values[last] < 0 ? 18 : -11)}" text-anchor="middle">${C.shortMoney(values[last])}</text>`;
+    if (last >= 0) out += `<text class="value-label" x="${Math.min(x(last), W - R - 30)}" y="${y(values[last]) + (values[last] < 0 ? 18 : -11)}" text-anchor="middle">${tick(values[last])}</text>`;
     else out += `<text class="no-data" x="${(L + W - R) / 2}" y="${(T + H - B) / 2 + 5}" text-anchor="middle">No entries yet</text>`;
-    MONTHS.forEach((m, i) => { out += `<rect class="hit" x="${L + slot * i}" y="${T}" width="${slot}" height="${H - T - B}" data-tip="${m}: ${values[i] === null ? "no entry" : C.money(values[i])}${(key === "spent" || key === "saved") && books.rows[mkey(i + 1)].span?.months.length > 1 ? " (average over skipped check-ins)" : ""}"/>`; });
-    return `<figure class="panel chart chart-${key}"><figcaption>${esc(title)}</figcaption><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${title} by month. ${known.length ? MONTHS.map((m, i) => values[i] === null ? "" : `${m} ${C.money(values[i])}`).filter(Boolean).join(", ") : "No entries yet"}`)}">${out}</svg></figure>`;
+    MONTHS.forEach((m, i) => { out += `<rect class="hit" x="${L + slot * i}" y="${T}" width="${slot}" height="${H - T - B}" data-tip="${m}: ${values[i] === null ? "no entry" : format(values[i])}${(key === "spent" || key === "saved" || percent) && books.rows[mkey(i + 1)].span?.months.length > 1 ? " (average over skipped check-ins)" : ""}"/>`; });
+    return `<figure class="panel chart chart-${key}"><figcaption>${esc(title)}</figcaption><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${title} by month. ${known.length ? MONTHS.map((m, i) => values[i] === null ? "" : `${m} ${format(values[i])}`).filter(Boolean).join(", ") : "No entries yet"}`)}">${out}</svg></figure>`;
   }
 
   function targets(state) {
@@ -331,15 +334,16 @@
     const latest = books.latest, worthFrom = !s.netWorth ? "No entries yet" : s.netWorth.month ? monthName(s.netWorth.month) : "Starting point";
     const tile = (label, value, note) => `<div class="tile"><span>${label}</span><strong>${value}</strong><small>${note}</small></div>`;
     // Nothing entered yet: one friendly line instead of four empty tiles and four empty charts.
-    if (!latest && !s.netWorth && !s.income && !s.spent) {
-      return `<section class="panel money-empty"><h2>Your numbers show up here</h2><p>After your first check-in you'll see net worth, spending and savings, with charts.</p></section>` + fundPanel(state, cal);
+    if (!latest && !s.netWorth && !s.income && !s.spent && !Object.values(books.rows).some(r => r.portfolio != null)) {
+      return root.Accounts.dashboard(state) + `<section class="panel money-empty"><h2>Your numbers show up here</h2><p>After your first check-in you'll see net worth, spending and savings, with charts.</p></section>` + fundPanel(state, cal);
     }
     return `<div class="tiles four">${tile("Latest net worth", C.money(s.netWorth?.value), s.netWorth ? `${worthFrom}${t.netWorth && !C.isMasked() ? `, ${Math.round(100 * s.netWorth.value / t.netWorth)}% of target` : ""}` : "No entries yet")}` +
       tile("Latest money in", C.money(s.income?.value), s.income ? `${MONTHS[Number(s.income.month) - 1]}${t.income && !C.isMasked() ? `, ${Math.round(100 * s.income.value / t.income)}% of target` : ""}` : "No entries yet") +
       tile("Spent", C.money(s.spent?.value), s.spent ? s.spent.span.months.length > 1 ? `A month, ${between(s.spent.span.months)}` : monthName(s.spent.month) : "Worked out at your check-in") +
-      `${tile("Saved this year", C.money(s.saved), "Including what you invested")}</div>` + (latest ? makeUp(latest, words(state)) : "") +
+      `${tile("Saved this year", C.money(s.saved), "Including what you invested")}</div>` + root.Accounts.dashboard(state) + (latest ? makeUp(latest, words(state)) : "") +
       fundPanel(state, cal) +
-      `<div class="charts">${chart(state, books, "netWorth", "Net worth", t.netWorth, "line", narrow)}${chart(state, books, "income", "Money in", t.income, "bar", narrow)}${chart(state, books, "spent", "Spent each month", null, "bar", narrow)}${chart(state, books, "saved", "Saved each month", null, "bar", narrow)}</div>`;
+      `<div class="charts">${chart(state, books, "netWorth", "Net worth", t.netWorth, "line", narrow)}${chart(state, books, "income", "Money in", t.income, "bar", narrow)}${chart(state, books, "spent", "Spent each month", null, "bar", narrow)}${chart(state, books, "saved", "Saved each month", null, "bar", narrow)}</div>` +
+      `<details class="panel performance"><summary>Savings and investment performance</summary><p class="hint">Savings rate is the share of income kept, including investments. Gain or loss compares consecutive month-end values after deposits and withdrawals. Missing valuations leave gaps.</p><div class="charts">${chart(state, books, "rate", "Savings rate", null, "bar", narrow)}${chart(state, books, "portfolio", "Investment value", null, "bar", narrow)}${chart(state, books, "gain", "Monthly gain or loss", null, "bar", narrow)}</div></details>`;
   }
 
   /* Investments count at what they are worth, so say how that compares with what went in. */

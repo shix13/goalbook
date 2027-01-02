@@ -130,7 +130,8 @@ def validate_accounts(accounts):
                 raise ValueError("Invalid accounts")
             seen = set()
             for item in items:
-                if (not isinstance(item, dict) or set(item) - {"provider"} != {"id", "name", "amount"} or
+                if (not isinstance(item, dict) or set(item) - {"provider","color"} != {"id", "name", "amount"} or
+                        item.get("color","") not in ("","teal","blue","plum","gold","coral") or
                         not isinstance(item.get("provider", ""), str) or len(item.get("provider", "")) > 60 or not isinstance(item["id"], str) or
                         not re.fullmatch(r"[A-Za-z0-9-]{1,80}", item["id"]) or item["id"] in seen or not isinstance(item["name"], str) or
                         not item["name"].strip() or len(item["name"]) > 40 or not is_number(item["amount"], -1e12 if kind == "cash" or (kind == "added" and period != "00") else 0, 1e12)):
