@@ -9,7 +9,7 @@ Run `python3 site/online.py`, then `python3 -m http.server 8000 --bind 127.0.0.1
 3. Set the repository Actions variable `GOALBOOK_FIREBASE` to a JSON object containing the public web app fields `apiKey`, `authDomain`, `projectId`, `databaseURL` and `appId`. Never include admin credentials or private keys. Run the Goalbook website workflow again.
 4. Verify Google sign-in, save a test goal, sign out and reopen it on another device. Check that a second account starts with a fresh plan.
 
-Cloud mode keeps authentication in memory. Sign in again after reload. The plan, including journal and money entries, is stored under `plans/<uid>` with a revision and a JSON payload limited to one million characters. Database administrators can read the plan. Browser-only plans stay separate. Desktop sync requires explicit opt-in. Keep the tab open until the save indicator confirms success.
+The web planner restores a valid Firebase session on this browser until sign-out. Drive access may require reconnecting. Unsynced plan drafts are stored unencrypted in browser storage, separated by Google account or guest and year, and cleared after saving. Use a private browser profile. The plan, including journal and money entries, is stored under `plans/<uid>` with a revision and a JSON payload limited to one million characters. Database administrators can read the plan. Browser-only plans stay separate. Desktop sync requires explicit opt-in. Keep the tab open until the save indicator confirms success.
 
 For isolated rules tests, start Firebase Auth on port 9099 and Realtime Database on port 9000 with the demo project ID `demo-goalbook`. Run `python3 tests/online_rules.py`. The test only uses loopback addresses.
 

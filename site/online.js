@@ -53,11 +53,12 @@ async function openPlan(plan) {
 }
 
 $("guest").onclick = async () => {
+  $("guest").disabled = true;
   try {
     localStorage.setItem(localKey + "-check", "1");
     localStorage.removeItem(localKey + "-check");
     await openPlan(guest);
-  } catch { error("Browser storage is unavailable. Allow site storage and reload."); }
+  } catch { $("guest").disabled = false; error("Browser storage is unavailable. Allow site storage and reload."); }
 };
 
 if (config) {
@@ -65,19 +66,28 @@ if (config) {
   $("cloud").hidden = false;
   $("google").disabled = true;
   try {
-    const signIn = await prepare(config);
-    $("google").disabled = false;
-    $("google").onclick = async () => {
+    const signIn = await prepare(config, true);
+    async function enter(resume) {
+      if ($("guest").disabled) return;
       $("guest").disabled = $("google").disabled = true;
       error("");
       try {
-        const plan = await signIn(() => window.Online?.refresh?.(), () => error("Cloud access ended. Reload to sign in again."), $("include-drive").checked);
-        try { localStorage.setItem("gb-drive-choice",$("include-drive").checked ? "yes" : "no"); } catch {}
+        const withDrive = !resume && $("include-drive").checked;
+        const plan = await signIn(() => window.Online?.refresh?.(),
+          () => error("Cloud access ended. Reload to sign in again."), withDrive, resume);
+        if (!plan) return;
+        if (!resume) {
+          try { localStorage.setItem("gb-drive-choice", withDrive ? "yes" : "no"); } catch {}
+        }
         await openPlan(plan);
       } catch {
-        error("Couldn’t open your cloud plan. Allow pop-ups, check your connection and try again.");
+        error(resume ? "Couldn’t reopen your plan. Check your connection or sign in again."
+          : "Couldn’t open your cloud plan. Allow pop-ups, check your connection and try again.");
+      } finally {
         $("guest").disabled = $("google").disabled = false;
       }
-    };
+    }
+    $("google").onclick = () => enter(false);
+    await enter(true);
   } catch { error("Google sign-in is unavailable. Reload to try again."); }
 }

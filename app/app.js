@@ -81,12 +81,14 @@
 
   const store = new GoalStore({
     fetcher: online?.fetch || ((...args) => (window.Pin ? Pin.fetch(...args) : fetch(...args))),
-    storage: online ? null : (() => { try { return localStorage; } catch { return null; } })(),
+    draftPrefix: online ? `gb-web-draft:${online.cloud ? "user:" + online.uid : "guest"}:` : undefined,
+    storage: (() => { try { return localStorage; } catch { return null; } })(),
     onStatus: setStatus,
     onChange: () => render(),
     // This tab still runs the old page after an update, and nothing else would say so.
     onUpdated: () => { $("reload-notice").hidden = false; },
     onEdit: () => {
+      if (online) store.keepDraft();
       // Undoing a restore would also undo whatever was done after it.
       if (replaceUndo) { replaceUndo = false; hideToast(); }
     },
@@ -1428,7 +1430,11 @@
   }, true);
 
   addEventListener("hashchange", route);
-  addEventListener("pagehide", () => store.keepDraft());
+  function saveOnHide() {
+    store.keepDraft();
+    if (online && store.unsettled) void store.save();
+  }
+  addEventListener("pagehide", saveOnHide);
   $("reload-page").addEventListener("click", () => location.reload());
   $("notice-dismiss").addEventListener("click", async () => {
     try {
@@ -1445,7 +1451,7 @@
       event.returnValue = "";
     }
   });
-  document.addEventListener("visibilitychange", () => { if (document.hidden) store.keepDraft(); else store.refresh(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) saveOnHide(); else store.refresh(); });
   addEventListener("focus", () => store.refresh());
   systemDark.addEventListener?.("change", applyTheme);
   phone.addEventListener?.("change", () => { setMenu(false); render(); });
@@ -1559,9 +1565,19 @@
         const exit = $("lock-button");
         exit.hidden = false;
         exit.title = exit.querySelector("span").textContent = online.cloud ? "Sign out" : "Exit";
-        exit.onclick = () => {
-          if (store.unsettled || document.querySelector('[data-money][aria-invalid="true"]')) return toast("Wait for your changes to save before leaving.");
-          online.leave();
+        exit.onclick = async () => {
+          if (document.querySelector('[data-money][aria-invalid="true"]')) return toast("Fix the highlighted amount before leaving.");
+          exit.disabled = true;
+          try {
+            store.keepDraft();
+            if (store.unsettled) void store.save();
+            for (let i = 0; i < 100 && store.unsettled; i++) {
+              await new Promise(done => setTimeout(done, 100));
+            }
+            if (store.unsettled || document.querySelector('[data-money][aria-invalid="true"]')) return toast("Wait for your changes to save before leaving.");
+            await online.leave();
+          } catch { toast("Couldn’t exit. Please try again."); }
+          finally { exit.disabled = false; }
         };
         addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
       } else if (store.version && window.Videos) Videos.start(tools);

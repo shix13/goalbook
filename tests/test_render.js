@@ -432,6 +432,29 @@ for (const view of ['money', 'month', 'journal']) {
   };
   const memory = {length: 0, key: () => null, getItem: () => null, setItem() {}, removeItem() {}};
   const open = () => new GoalStore({fetcher, storage: memory, onChange() {}, onStatus() {}});
+  const drafts = new Map();
+  const storage = {
+    get length() { return drafts.size; }, key: i => [...drafts.keys()][i],
+    setItem: (k,v) => drafts.set(k,v), getItem: k => drafts.get(k), removeItem: k => drafts.delete(k)
+  };
+  const web = scope => new GoalStore({fetcher, storage, draftPrefix: "gb-web-draft:" + scope + ":", onChange() {}, onStatus() {}});
+  const closing = web("user:a");
+  await closing.load();
+  closing.update(s => { s.notes = {"01":"Last edit before closing"}; });
+  closing.keepDraft();
+  closing.wipe();
+  for (const scope of ["guest", "user:b"]) {
+    const other = web(scope);
+    await other.load();
+    assert.equal(other.dirty, false);
+    assert.equal(drafts.size, 1);
+  }
+  const reopened = web("user:a");
+  await reopened.load();
+  assert.equal(reopened.state.notes["01"], "Last edit before closing");
+  await reopened.save();
+  assert.equal(drafts.size, 0);
+  assert.equal(disk.state.notes["01"], "Last edit before closing");
   const a = open(), b = open();
   await a.load(); await b.load();
   a.update(s => { s.goals[0].done = true; }); await a.save();

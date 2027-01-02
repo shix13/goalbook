@@ -10,10 +10,11 @@
   const random = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
 
   class GoalStore {
-    constructor({fetcher, storage, onChange, onStatus, onLocked = () => {}, onEdit = () => {}, onUpdated = () => {}}) {
+    constructor({fetcher, storage, draftPrefix = PREFIX, onChange, onStatus, onLocked = () => {}, onEdit = () => {}, onUpdated = () => {}}) {
       Object.assign(this, {fetcher, storage, onChange, onStatus, onLocked, onEdit, onUpdated});
       this.device = "laptop";
-      this.id = PREFIX + random();
+      this.draftPrefix = draftPrefix;
+      this.id = draftPrefix + random();
       this.release = null;
       this.channel = typeof BroadcastChannel === "function" ? new BroadcastChannel("goalbook-2027") : null;
       if (this.channel) this.channel.onmessage = () => this.refresh();
@@ -79,7 +80,7 @@
       this.version = data.version || null;
       this.videoDrafts = data.videoDrafts || null;
       root.Core.setCarried(data.carried || null);
-      this.id = `${PREFIX}${this.year}:${random()}`;
+      this.id = `${this.draftPrefix}${this.year}:${random()}`;
       this.revision = data.revision;
       this.base = data.state;
       this.state = clone(data.state);
@@ -120,9 +121,9 @@
       try {
         if (!this.storage) return;
         const keys = Array.from({length: this.storage.length}, (_, i) => this.storage.key(i)).filter(k => {
-          if (!k?.startsWith(PREFIX)) return false;
-          const rest = k.slice(PREFIX.length); // drafts from before 2.3 carry no year and belong to 2027
-          return rest.startsWith(`${this.year}:`) || (this.year === 2027 && !rest.includes(":"));
+          if (!k?.startsWith(this.draftPrefix)) return false;
+          const rest = k.slice(this.draftPrefix.length); // drafts from before 2.3 carry no year and belong to 2027
+          return rest.startsWith(`${this.year}:`) || (this.draftPrefix === PREFIX && this.year === 2027 && !rest.includes(":"));
         });
         await Promise.all(keys.map(key => this.whenAbandoned(key, () => {
           const raw = this.storage.getItem(key);
@@ -138,7 +139,7 @@
             if (waiting.length) { this.pending.push(...waiting); this.unsure = true; }
             // Stored under this tab before the old copy goes.
             if (this.device === "phone") { this.applied.push(key); return; }
-            this.keepDraft();
+            if (!this.keepDraft()) return;
           } catch (error) { console.warn("Skipped an unreadable draft", error); }
           this.storage.removeItem(key);
         })));
@@ -155,13 +156,14 @@
         return;
       }
       try {
-        if (!this.unsettled) { this.storage.removeItem(this.id); return; }
+        if (!this.unsettled) { this.storage.removeItem(this.id); return true; }
         try {
           this.storage.setItem(this.id, JSON.stringify({base: this.base, state: this.state, pending: this.pending}));
         } catch {
           // Out of room: the edits matter more than knowing which saves landed.
           this.storage.setItem(this.id, JSON.stringify({base: this.base, state: this.state}));
         }
+        return true;
       } catch (error) { console.warn("Draft storage is unavailable", error); }
     }
 
@@ -276,7 +278,7 @@
       if (this.stopped) return;
       if (!ok) {
         if (this.unsettled) { clearTimeout(this.timer); this.timer = setTimeout(() => this.save(), 2500); }
-      } else if (!this.dirty) this.onStatus("saved");
+      } else if (!this.dirty) { this.keepDraft(); this.onStatus("saved"); }
       // Something the server refused waits for the next edit, instead of nagging forever.
       else if (!same(this.state, this.refused)) this.schedule();
     }

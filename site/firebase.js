@@ -10,10 +10,14 @@ export function next(current, edit) {
 }
 
 // The web planner and the desktop connection use the same project, plan and revision checks.
-export async function prepare(config) {
+export async function prepare(config, remember = false) {
   const [app, login, db] = await Promise.all(["app","auth","database"].map(name => import(sdk + "firebase-" + name + ".js")));
   const firebase = app.initializeApp(config);
-  const auth = login.initializeAuth(firebase, {persistence:login.inMemoryPersistence, popupRedirectResolver:login.browserPopupRedirectResolver});
+  const persistence = remember
+    ? [login.indexedDBLocalPersistence, login.browserLocalPersistence, login.inMemoryPersistence]
+    : login.inMemoryPersistence;
+  const auth = login.initializeAuth(firebase, {persistence, popupRedirectResolver:login.browserPopupRedirectResolver});
+  await auth.authStateReady();
   const database = db.getDatabase(firebase);
   const provider = withDrive => {
     const google = new login.GoogleAuthProvider();
@@ -21,13 +25,15 @@ export async function prepare(config) {
     return google;
   };
   const token = result => login.GoogleAuthProvider.credentialFromResult(result)?.accessToken;
-  return async (onChange, onError, withDrive = false) => {
-    const result = await login.signInWithPopup(auth, provider(withDrive));
-    const {user} = result;
+  return async (onChange, onError, withDrive = false, resume = false) => {
+    if (resume && !auth.currentUser) return null;
+    const result = resume ? null : await login.signInWithPopup(auth, provider(withDrive));
+    const user = result ? result.user : auth.currentUser;
     const ref = db.ref(database, "plans/" + user.uid);
-    let current, unsubscribe;
+    let current, unsubscribe, timer;
     try {
       await new Promise((resolve, reject) => {
+        timer = setTimeout(() => reject(Error("Cloud connection timed out")), 15000);
         unsubscribe = db.onValue(ref, snapshot => {
           current = snapshot.val();
           resolve();
@@ -35,11 +41,21 @@ export async function prepare(config) {
         }, error => { reject(error); onError(); });
       });
     } catch (error) {
-      await login.signOut(auth);
+      unsubscribe?.();
       throw error;
-    }
+    } finally { clearTimeout(timer); }
+    if (remember) login.onAuthStateChanged(auth, active => {
+      if (active?.uid !== user.uid) {
+        unsubscribe();
+        document.documentElement.classList.add("pin-locked");
+        const gate = document.getElementById("gate");
+        gate.textContent = "Your session ended. Reload Goalbook to continue.";
+        gate.hidden = false;
+        location.reload();
+      }
+    });
     return {
-      driveToken: withDrive ? token(result) : null,
+      driveToken: result && withDrive ? token(result) : null,
       async authorizeDrive() {
         const google = provider(true);
         google.setCustomParameters({login_hint:user.email});
@@ -57,9 +73,9 @@ export async function prepare(config) {
         return result.committed ? record : null;
       },
       async leave() {
-        unsubscribe();
         await login.signOut(auth);
-        location.reload();
+        unsubscribe();
+        if (!remember) location.reload();
       }
     };
   };
